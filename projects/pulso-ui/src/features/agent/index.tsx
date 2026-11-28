@@ -101,7 +101,14 @@ export default function AgentView() {
       const { data } = await api<AgentState>('/api/agent/run', { method: 'POST', body: {}, signal: timeoutSignal(60000) })
       setAgent(data)
       setAgentError(null)
-      setNotice(data.skipped ? (data.reason ?? 'Sin cambios desde la última revisión.') : 'Agente ejecutado. Historial actualizado.')
+      const failed = data.runs?.[0]?.errors?.length ?? 0
+      setNotice(
+        data.skipped
+          ? (data.reason ?? 'Sin cambios desde la última revisión.')
+          : failed
+            ? `El agente terminó con ${failed} ${failed === 1 ? 'fuente sin respuesta' : 'fuentes sin respuesta'}. Revisá el historial.`
+            : 'Agente ejecutado. Historial actualizado.',
+      )
     } catch (caught) {
       setNotice(describeError(caught, 'No se pudo ejecutar el agente.'))
     } finally {
@@ -157,8 +164,8 @@ export default function AgentView() {
             {keyReady ? 'Gemini listo durante esta pestaña' : 'Sin clave temporal'}
           </small>
           <p className="mt-3 text-caption text-ink-3">
-            Prototipo: NVIDIA DeepSeek V4.1 Flash está preparado. Para activarlo, configurá NVIDIA_API_KEY en el servidor;
-            para investigación web agregá TAVILY_API_KEY. Las claves no se guardan en el navegador.
+            La clave de Gemini vive sólo en esta pestaña y nunca se guarda en el navegador. Si el administrador activa un
+            modelo en el servidor, el análisis funciona sin clave.
           </p>
           <Button id="refresh-ai" type="button" variant="secondary" className="mt-3" onClick={() => void loadStatus()}>
             Actualizar estado
@@ -186,6 +193,11 @@ export default function AgentView() {
           </div>
         </div>
 
+        {!analyzing && (!company || !(keyReady || serverReady)) ? (
+          <p id="run-ai-hint" className="mt-3 text-caption text-ink-3">
+            {!company ? 'Elegí una empresa para analizarla.' : 'Pegá una clave de Gemini arriba para habilitar el análisis.'}
+          </p>
+        ) : null}
         <p role="status" aria-live="polite" className="mt-4 text-caption text-ink-3">
           {notice}
         </p>

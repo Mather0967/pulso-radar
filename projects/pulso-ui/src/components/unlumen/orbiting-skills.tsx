@@ -108,7 +108,7 @@ function OrbitBadge({
 }: BadgeProps) {
   const isSm = size === "sm";
 
-  // Button mode: compact round button; label appears as a tooltip on hover/focus.
+  // Button mode: compact round button with its label always visible under the icon.
   const content = onSelect ? (
     <button
       type="button"
@@ -117,7 +117,7 @@ function OrbitBadge({
       data-orbit-item=""
       onClick={onSelect}
       className={cn(
-        "group pointer-events-auto relative flex size-11 items-center justify-center rounded-full border border-hairline-strong bg-surface-1 text-ink-2 shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1",
+        "group pointer-events-auto relative flex size-11 items-center justify-center rounded-full border border-hairline-strong bg-[var(--surface-1)] text-ink-2 shadow-sm transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1",
         active && "border-primary/50 bg-primary/15 text-ink",
       )}
     >
@@ -137,7 +137,7 @@ function OrbitBadge({
       )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-control border border-hairline-strong bg-surface-1 px-2 py-1 text-caption text-ink opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--surface-1)] px-1.5 text-[10px] font-medium leading-4 text-ink-2 transition-colors group-hover:text-ink group-focus-visible:text-ink md:text-[11px]"
       >
         {item.label}
       </span>

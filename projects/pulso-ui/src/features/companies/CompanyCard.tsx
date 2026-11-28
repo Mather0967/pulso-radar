@@ -115,7 +115,7 @@ export function CompanyCard({ company, canEdit, autoOpen = false, onAutoOpened, 
             size="sm"
             className="rounded-full border border-hairline text-destructive hover:text-destructive"
             onClick={() => {
-              if (window.confirm('¿Eliminar esta empresa de la cartera local?')) onRemove(company.id)
+              if (window.confirm('¿Eliminar esta empresa? Se borra también del espacio sincronizado.')) onRemove(company.id)
             }}
             aria-label={`Eliminar ${company.name}`}
           >

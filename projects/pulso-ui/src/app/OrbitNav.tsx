@@ -35,7 +35,7 @@ function matches(query: string): boolean {
 }
 
 function useOrbitRadius(): number {
-  const read = () => (matches(MOBILE_QUERY) ? 104 : 120)
+  const read = () => (matches(MOBILE_QUERY) ? 112 : 144)
   const [radius, setRadius] = useState(read)
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
@@ -173,7 +173,7 @@ export function OrbitNav() {
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none fixed inset-0 z-40 bg-[rgba(10,21,28,0.55)] backdrop-blur-md transition-opacity duration-200',
+        'orbit-veil pointer-events-none fixed inset-0 z-40 backdrop-blur-md transition-opacity duration-200',
         open ? 'opacity-100' : 'opacity-0',
       )}
     />
@@ -193,7 +193,8 @@ export function OrbitNav() {
         duration={DURATION_S}
         startAngle={START_ANGLE}
         step={STEP}
-        offset={{ x: radius * Math.SQRT1_2, y: -radius * Math.SQRT1_2 }}
+        // El anillo se corre lo justo para que ningún ítem (44 px + rótulo) quede fuera del borde izquierdo/inferior.
+        offset={{ x: Math.max(radius * Math.SQRT1_2, radius - 12), y: -Math.max(radius * Math.SQRT1_2, radius - 12) - 16 }}
         activeIndex={activeIndex}
         onSelect={choose}
       >
@@ -204,7 +205,8 @@ export function OrbitNav() {
           aria-expanded={open}
           onClick={onTriggerClick}
           className={cn(
-            'material flex size-16 items-center justify-center rounded-full border border-hairline-strong shadow-lg',
+            // Fondo medianoche fijo: el logo claro se lee igual en tema claro.
+            'flex size-16 items-center justify-center rounded-full border border-hairline-strong bg-[#0A151C] shadow-lg',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-1',
           )}
         >

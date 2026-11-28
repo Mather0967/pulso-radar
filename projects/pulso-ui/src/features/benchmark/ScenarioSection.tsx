@@ -64,7 +64,7 @@ export function ScenarioSection({
       scenario: finance,
       exportedAt: new Date().toISOString(),
     }
-    downloadText('pulso-escenarios.json', JSON.stringify(payload, null, 2), 'application/json')
+    downloadText('pulso-escenarios.json', JSON.stringify(payload, (_key, value) => (typeof value === 'number' && !Number.isInteger(value) ? Math.round(value * 100) / 100 : value), 2), 'application/json')
   }
 
   return (
@@ -73,7 +73,7 @@ export function ScenarioSection({
         <h3 id="scenario-title" className="text-headline font-semibold text-foreground">
           03 · Actual vs. automatizado
         </h3>
-        <Badge variant="outline">Escenarios por validar · USD / mes</Badge>
+        <Badge variant="outline" className="h-auto whitespace-normal py-0.5">Escenarios por validar · USD / mes</Badge>
       </div>
       <p className="text-body text-foreground">
         Tiempo liberado y ahorro efectivo son distintos. El valor de capacidad no se suma a la ganancia. Para comparar el

@@ -150,7 +150,7 @@ export function BenchmarkPanel({ companyId }: { companyId: string }) {
               Patrones que ya existen
             </h2>
           </div>
-          <Badge variant="outline">Comparación funcional, no equivalencia de escala</Badge>
+          <Badge variant="outline" className="h-auto whitespace-normal py-0.5">Comparación funcional, no equivalencia de escala</Badge>
         </div>
         <div id="benchmark-cards" className="grid gap-4 md:grid-cols-3">
           {references.map((ref) => (

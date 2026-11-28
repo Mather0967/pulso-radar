@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { toast } from 'sonner'
 import { InView } from '@/components/motion-primitives/in-view'
@@ -307,9 +307,18 @@ function RecordEditor({
     }
   }
 
+  // Al abrir la edición, el formulario se trae a la vista y el foco va al título.
+  const editRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const form = editRef.current
+    if (!form) return
+    form.scrollIntoView?.({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    form.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true })
+  }, [])
+
   const id = `edit-${record.id}`
   return (
-    <form aria-label={`Editar ${record.title}`} className="surface flex flex-col gap-4 rounded-card p-5" onSubmit={save}>
+    <form ref={editRef} aria-label={`Editar ${record.title}`} className="surface flex flex-col gap-4 rounded-card p-5" onSubmit={save}>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-title`}>Título</Label>
         <Input id={`${id}-title`} value={title} maxLength={180} required onChange={(e) => setTitle(e.target.value)} />

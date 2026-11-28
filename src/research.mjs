@@ -60,7 +60,7 @@ export async function researchAPI(request,env,ctx,fetcher=fetch){
   return json(job);
  }
  if(request.method!=='POST'||url.pathname!=='/api/ai/research')return json({error:'Método no admitido.'},405);
- if(!env.NVIDIA_API_KEY&&!env.GROQ_API_KEY)return json({error:'Configurá NVIDIA_API_KEY o GROQ_API_KEY en el servidor.'},503);
+ if(!env.NVIDIA_API_KEY&&!env.GROQ_API_KEY)return json({error:'La investigación con IA todavía no está activada en este espacio. Pedile al administrador que la habilite.'},503);
  if(active.has(user))return json({error:'Ya hay una investigación en curso.',jobId:active.get(user)},409);
  let body,company,finance;try{const raw=await request.text();if(raw.length>35000)throw Error('La consulta es demasiado grande.');body=JSON.parse(raw);company=researchCompany(body.company);finance=calculateScenarios(body.inputs||initialInputs(body.company),body.assumptions);if(env.NVIDIA_API_KEY&&body.web!==false&&!env.TAVILY_API_KEY)throw Error('Tavily: falta TAVILY_API_KEY para la búsqueda web. Podés usar Analizar datos aportados.');}catch(e){return json({error:e.message},400)}
  // Reserve before the first write so simultaneous requests cannot spend the same shared quota.

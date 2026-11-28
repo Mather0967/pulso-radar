@@ -51,6 +51,9 @@ function CompanyFormBody({ onClose, onCreated }: { onClose: () => void; onCreate
       toast.error(`La cartera llegó al máximo de ${LIMITS.companies} empresas.`)
       return
     }
+    const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+    const twin = state.portfolio.companies.find((c) => norm(c.name) === norm(trimmedName))
+    if (twin && !window.confirm(`Ya existe «${twin.name}» en la cartera. ¿Agregarla igual como otra empresa?`)) return
     const id = crypto.randomUUID()
     dispatch({
       type: 'company/add',

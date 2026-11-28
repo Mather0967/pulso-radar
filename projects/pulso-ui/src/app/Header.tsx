@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ProgressiveBlur } from '@/components/motion-primitives/progressive-blur'
+import { BackupMenu } from '@/components/BackupMenu'
 import { SyncIndicator } from '@/components/SyncIndicator'
 import { ThemeSwitch } from '@/components/unlumen/theme-switch'
 import { cn } from '@/lib/utils'
@@ -33,6 +34,7 @@ export function Header({ view }: HeaderProps) {
 
         <div className="flex shrink-0 items-center gap-2">
           <SyncIndicator />
+          <BackupMenu />
           <ThemeSwitch id="theme-toggle" className="size-11 md:size-9" />
         </div>
       </header>
