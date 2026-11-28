@@ -2,7 +2,7 @@
 export const PROJECTS = Object.freeze([
   {id:'pulso',name:'Pulso',eyebrow:'INVESTIGACIÓN Y OPERACIÓN',description:'Tu espacio de investigación, seguimiento comercial y laboratorios de automatización.',url:'/pulso',status:'Espacio operativo',group:'operacion'},
   {id:'landur',name:'LANDUR',eyebrow:'CONTROL FINANCIERO',description:'Cuentas, movimientos, ventas y pendientes. Una mirada clara al dinero del negocio.',url:'/landur/',status:'Acceso privado',group:'operacion'},
-  {id:'studio',name:'RIVECT Studio',eyebrow:'DEMOS COMERCIALES',description:'Recorridos visuales por rubro para mostrar en una visita lo que RIVECT puede hacer por un negocio.',url:'/studio/',status:'Uso interno',adminOnly:true,group:'ventas',links:[{label:'Gestión de restaurante',url:'/studio/restaurantes/'},{label:'Gestión odontológica',url:'/studio/odontologia/'}]},
+  {id:'studio',name:'RIVECT Studio',eyebrow:'DEMOS COMERCIALES',description:'Recorridos visuales por rubro para mostrar en una visita lo que RIVECT puede hacer por un negocio.',url:'/studio/',status:'Uso interno',adminOnly:true,group:'ventas',links:[{label:'Gestión de restaurante',url:'/studio/restaurantes/'},{label:'Gestión odontológica',url:'/studio/odontologia/'},{label:'Gestión de automotora',url:'/studio/automotora/'}]},
   {id:'retail',name:'Rivect Retail Intelligence',eyebrow:'INTELIGENCIA COMERCIAL',description:'Demo interactiva para mostrar a una tienda cuánto tiempo y margen puede recuperar automatizando su operación.',url:'/retail/',status:'Uso interno',adminOnly:true,group:'ventas'}
 ]);
 export function projectAccess(user, id='pulso') {

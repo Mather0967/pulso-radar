@@ -305,8 +305,13 @@ test('RIVECT Studio: solo administradores con sesión, sin rutas fuera de la lis
     const js=await f.request('/studio/'+asset,admin);assert.equal(js.status,200);assert.match(js.headers.get('content-type'),/javascript/);
     for(const route of ['/studio/../server/main.mjs','/studio/%2e%2e/server/main.mjs','/studio/package.json','/studio/src/main.tsx'])assert.equal((await f.request(route,admin)).status,404,route);
     assert.equal((await f.request('/studio/',{...admin,method:'POST',body:{}})).status,405);
-    const names=(await(await f.request('/api/projects',admin)).json()).projects.map(p=>p.name);
+    const catalog=(await(await f.request('/api/projects',admin)).json()).projects;
+    const names=catalog.map(p=>p.name);
     assert.ok(names.includes('RIVECT Studio'),'el catálogo del portal lista Studio');
+    // Cada demo de gestión tiene su acceso en la tarjeta de Studio, y cada acceso abre una demo que existe.
+    const links=catalog.find(p=>p.id==='studio').links.map(l=>l.url);
+    assert.deepEqual(links,['/studio/restaurantes/','/studio/odontologia/','/studio/automotora/']);
+    for(const url of links)assert.equal((await f.request(url,admin)).status,200,url);
     assert.ok(names.includes('Rivect Retail Intelligence'),'y Retail');
   }finally{await f.close();}
 });
