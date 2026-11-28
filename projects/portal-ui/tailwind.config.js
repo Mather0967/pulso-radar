@@ -88,7 +88,7 @@ export default {
         soft: 'var(--ease-soft)',
       },
       fontSize: {
-        display: ['clamp(2.25rem,4.5vw,3.5rem)', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '600' }],
+        display: ['clamp(2.5rem,5vw,3.5rem)', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '600' }],
         title: ['1.75rem', { lineHeight: '1.14', letterSpacing: '-0.02em', fontWeight: '600' }],
         headline: ['1.3125rem', { lineHeight: '1.38', letterSpacing: '-0.012em', fontWeight: '600' }],
         body: ['0.9375rem', { lineHeight: '1.47', letterSpacing: '-0.01em' }],
