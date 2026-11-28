@@ -16,7 +16,7 @@ function missions(s: State): Mission[] {
   for (const l of unans) {
     const conv = s.conversations.find((c) => c.leadId === l.id && !c.resolved);
     const v = s.vehicles.find((x) => x.id === l.vehicleId)!;
-    out.push({ id: 'resp-' + l.id, urgency: l.minutesAgo <= 15 ? 'urgente' : 'hoy', title: `Respondé a ${l.name.split(' ')[0]}: pregunta por ${v.brand === 'Toyota' || v.body === 'pickup' ? 'la' : 'el'} ${v.model}`, detail: `Escribió por ${l.source} hace ${l.minutesAgo < 60 ? l.minutesAgo + ' min' : Math.round(l.minutesAgo / 60) + ' h'}. Quien responde primero suele quedarse con la venta.`, primary: { label: conv ? 'Abrir conversación' : 'Ver consulta', run: () => go(conv ? '/bandeja?c=' + conv.id : '/consultas?l=' + l.id) } });
+    out.push({ id: 'resp-' + l.id, urgency: l.minutesAgo <= 15 ? 'urgente' : 'hoy', title: `Respondé a ${l.name.split(' ')[0]}: pregunta por ${v.body === 'pickup' ? 'la' : 'el'} ${v.model}`, detail: `Escribió por ${l.source} hace ${l.minutesAgo < 60 ? l.minutesAgo + ' min' : Math.round(l.minutesAgo / 60) + ' h'}. Quien responde primero suele quedarse con la venta.`, primary: { label: conv ? 'Abrir conversación' : 'Ver consulta', run: () => go(conv ? '/bandeja?c=' + conv.id : '/consultas?l=' + l.id) } });
   }
   for (const d of s.drives.filter((x) => x.status === 'sin confirmar')) {
     const l = s.leads.find((x) => x.id === d.leadId)!; const v = s.vehicles.find((x) => x.id === d.vehicleId)!;
@@ -76,7 +76,7 @@ export function Hoy() {
             <BlurReveal as="p" delay={0.25} text={summary(unanswered(s).length, s.drives.filter((d) => d.status === 'en ruta').length)} className="mt-3 block max-w-[52ch] text-[16px] text-white/70" />
           </div>
           {/* Embudo del día: es una secuencia real, por eso va en orden y con flechas */}
-          <ol className="flex items-stretch self-end overflow-hidden rounded-[10px] bg-white/[.06]">
+          <ol className="grid grid-cols-2 self-end overflow-hidden rounded-[10px] bg-white/[.06] sm:flex sm:items-stretch">
             {funnel.map((f, i) => (
               <li key={f.label} className={cx('relative min-w-[92px] px-4 py-3', i > 0 && 'border-l border-white/10')}>
                 <div className="display tnum text-[30px] font-semibold leading-none">{f.n}</div>

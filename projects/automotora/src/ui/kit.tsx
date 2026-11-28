@@ -95,7 +95,7 @@ export function Button({ children, onClick, variant = 'line', className, type = 
     quiet: 'text-patente hover:bg-patente-claro',
     dark: 'bg-white/10 text-white hover:bg-white/15',
   }[variant];
-  return <button type={type} title={title} disabled={disabled} onClick={onClick} className={cx('inline-flex h-9 items-center justify-center gap-2 rounded-[8px] px-3.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50', v, className)}>{children}</button>;
+  return <button type={type} title={title} disabled={disabled} onClick={onClick} className={cx('inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-[8px] px-3.5 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50', v, className)}>{children}</button>;
 }
 
 export function Panel({ title, sub, action, children, className, bodyClass }: { title?: ReactNode; sub?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; bodyClass?: string }) {

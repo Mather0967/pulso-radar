@@ -74,7 +74,7 @@ export function App() {
           <button className="ml-auto lg:hidden" onClick={() => setNav(false)} aria-label="Cerrar menú"><X className="size-5" /></button>
         </div>
         <button onClick={() => setCmd(true)} className="mx-3 mb-3 flex h-9 items-center gap-2 rounded-[8px] bg-white/[.06] px-3 text-[14px] text-white/50 hover:bg-white/10">
-          <Search className="size-4" /><span className="flex-1 text-left">Buscar auto, cliente o patente</span><kbd className="text-[11px] text-white/40">Ctrl K</kbd>
+          <Search className="size-4" /><span className="flex-1 text-left">Buscar</span><kbd className="text-[11px] text-white/40">Ctrl K</kbd>
         </button>
         <nav className="scroll-thin flex-1 space-y-4 overflow-y-auto px-2 pb-3">
           {groups.map((g) => (<div key={g.title}><div className="px-3 pb-1 text-[12.5px] text-white/40">{g.title}</div>{g.items.map(link)}</div>))}
