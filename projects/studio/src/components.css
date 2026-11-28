@@ -33,7 +33,9 @@
 .spin-slow { animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg) } }
 .react-flow__node-step { animation: appear .45s cubic-bezier(.22,1,.36,1) both; }
-@keyframes appear { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+/* `translate` y `scale` sueltos, nunca `transform`: React Flow ubica el nodo con `transform` en este mismo
+   elemento, y pisarlo hacía que cada paso nuevo saliera volando desde la esquina del lienzo. */
+@keyframes appear { from { opacity: 0; translate: 0 6px; scale: .97; } }
 
 .macro { background: var(--color-ink-2); border: 1px solid var(--color-line); border-radius: 16px; }
 .macro.expanded { background: rgb(21 25 32 / .94); border-color: #3a3128; }
