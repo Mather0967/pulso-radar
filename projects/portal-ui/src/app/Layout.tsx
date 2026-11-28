@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bell, Calendar, Home, LogOut, Menu, Search, ShieldCheck, User } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '@/assets/logo.svg';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -291,9 +291,7 @@ export function Layout({ onOpenSearch }: LayoutProps) {
       </header>
 
       <main id="main" tabIndex={-1} className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 py-6 outline-none md:px-6 md:py-8">
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+        <PageTransition />
       </main>
     </div>
   );
