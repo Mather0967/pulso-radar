@@ -111,11 +111,19 @@ async function route(req,ip){
  const access=projectAccess(u);if(!access)return json({error:'No tenés permiso para este proyecto.'},403);
  if(!projectMethodAllowed(access,p,method))return json({error:'Tu acceso a Pulso es de sólo lectura.'},403);
  if(p==='/pulso'&&method==='GET'){
-  let page=await readFile(path.join(root,'src/index.html'),'utf8');
+  let page;try{page=await readFile(path.join(root,'projects/pulso-ui/public/index.html'),'utf8')}catch{page=await readFile(path.join(root,'src/index.html'),'utf8')}
   page=page.replace('<head>','<head><script src="/auth/pulso-session.js"></script>');
   return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'self'; script-src 'self' 'nonce-${u.csrf}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`}})
  }
  if(p==='/auth/pulso-session.js'&&method==='GET')return new Response('window.RIVECT='+JSON.stringify({id:u.id,csrf:u.csrf,access})+';\n'+await readFile(path.join(root,'public/pulso-session.js'),'utf8'),{headers:{'Content-Type':'text/javascript'}});
+ // Binarios de la app React (fuentes, png): el Worker no los guarda, así que se sirven desde disco con lista blanca de nombres.
+ if(p.startsWith('/pulso-app/assets/')&&method==='GET'){
+  const name=p.slice('/pulso-app/assets/'.length),ext=path.extname(name);
+  const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.svg':'image/svg+xml','.png':'image/png'};
+  if(!/^[A-Za-z0-9._-]+$/.test(name)||name.includes('..')||!types[ext])return json({error:'Ruta no encontrada.'},404);
+  let body;try{body=await readFile(path.join(root,'projects/pulso-ui/public/assets',name))}catch{return json({error:'Ruta no encontrada.'},404)}
+  return new Response(body,{headers:{'Content-Type':types[ext],'Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
+ }
  // Only explicit Worker assets and routes are served; source, configuration and data never become static files.
  const headers=new Headers(req.headers);headers.delete('oai-authenticated-user-id');headers.set('oai-authenticated-user-id','project-pulso');
  return worker.fetch(new Request(req.url,{method,headers,...(!['GET','HEAD'].includes(method)?{body:await req.arrayBuffer()}:{})}),env,{waitUntil:p=>p.catch(()=>{})});

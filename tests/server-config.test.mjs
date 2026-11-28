@@ -48,3 +48,29 @@ test('todos los usuarios del proyecto pueden consultar IA sin dar escritura a vi
  assert.equal(allowed(null,'/api/ai/analyze','POST'),false);
  assert.equal(allowed('editor','/api/workspace','PUT'),true);
 });
+
+test('/pulso sirve la app React compilada con respaldo y el puente de sesión', async()=>{
+ const source=await readFile('namecheap/server/main.mjs','utf8');
+ assert.match(source,/projects\/pulso-ui\/public\/index\.html/);
+ assert.match(source,/src\/index\.html/);
+ assert.match(source,/<script src="\/auth\/pulso-session\.js"><\/script>/);
+ assert.match(source,/startsWith\('\/pulso-app\/assets\/'\)/);
+ assert.match(source,/'\.woff2':\s*'font\/woff2'/);
+ assert.match(source,/max-age=31536000, immutable/);
+ assert.match(source,/X-Content-Type-Options':\s*'nosniff'/);
+});
+
+test('el build publica los assets de la app React bajo /pulso-app/assets con su content-type', async()=>{
+ const {execFileSync}=await import('node:child_process');
+ execFileSync(process.execPath,['scripts/build.mjs'],{stdio:'pipe'});
+ const {assets}=await import('../dist/server/assets.mjs');
+ const appKeys=Object.keys(assets).filter(k=>k.startsWith('/pulso-app/assets/'));
+ const js=appKeys.filter(k=>k.endsWith('.js')),css=appKeys.filter(k=>k.endsWith('.css'));
+ assert.ok(js.length>0,'falta un bundle JS de la app');
+ assert.ok(css.length>0,'falta un CSS de la app');
+ for(const k of js)assert.equal(assets[k].type,'text/javascript; charset=utf-8',k);
+ for(const k of css)assert.equal(assets[k].type,'text/css; charset=utf-8',k);
+ // Los binarios (woff/woff2/png) no entran al mapa: los sirve namecheap desde disco.
+ assert.equal(appKeys.filter(k=>/\.(woff2?|png)$/.test(k)).length,0);
+ assert.equal(assets['/index.html'].body,await readFile('projects/pulso-ui/public/index.html','utf8'));
+});
