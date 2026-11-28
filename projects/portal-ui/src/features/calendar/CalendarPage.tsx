@@ -223,7 +223,7 @@ export default function CalendarPage() {
         { transform: `translateX(${d}px)`, opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
       ],
-      { duration: 250, easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)' },
+      { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     )
   }, [effectiveView, range])
 
