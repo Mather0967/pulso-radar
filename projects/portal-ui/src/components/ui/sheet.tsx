@@ -19,7 +19,7 @@ const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     className={cn(
-      "fixed inset-0 z-50 bg-[rgba(5,10,14,0.6)] backdrop-blur-[6px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-[250ms] data-[state=closed]:duration-[250ms]",
+      "fixed inset-0 z-50 bg-[rgba(6,12,16,.6)] backdrop-blur-[6px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:duration-200 data-[state=closed]:duration-150",
       className
     )}
     {...props}
@@ -29,16 +29,17 @@ const SheetOverlay = React.forwardRef<
 SheetOverlay.displayName = SheetPrimitive.Overlay.displayName
 
 const sheetVariants = cva(
-  "fixed z-50 flex flex-col gap-4 glass-panel p-6 text-foreground shadow-[0_8px_24px_rgba(0,0,0,0.45)] overflow-y-auto transition ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:duration-[240ms] data-[state=closed]:duration-[180ms]",
+  "material fixed z-50 flex flex-col gap-4 p-6 text-foreground overflow-y-auto transition ease-[cubic-bezier(0.2,0,0,1)] focus-visible:outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:duration-200 data-[state=closed]:duration-150",
   {
     variants: {
+      // Radio solo en el lado interior: el lado pegado al borde de la ventana va recto.
       side: {
-        top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-xl border-b border-border data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
+        top: "inset-x-0 top-0 max-h-[85dvh] rounded-b-[22px] rounded-t-none border-b border-hairline data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
         bottom:
-          "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t border-border data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
-        left: "inset-y-0 left-0 h-full w-[min(320px,85vw)] border-r border-border data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
+          "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-[22px] rounded-b-none border-t border-hairline data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+        left: "inset-y-0 left-0 h-full w-[min(320px,85vw)] rounded-r-[22px] rounded-l-none border-r border-hairline data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
         right:
-          "inset-y-0 right-0 h-full w-[min(320px,85vw)] border-l border-border data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+          "inset-y-0 right-0 h-full w-[min(320px,85vw)] rounded-l-[22px] rounded-r-none border-l border-hairline data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
       },
     },
     defaultVariants: {
@@ -82,7 +83,7 @@ SheetHeader.displayName = "SheetHeader"
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "sticky bottom-0 z-10 -mx-6 -mb-6 mt-auto flex flex-col-reverse justify-end gap-2 border-t border-border bg-[rgba(17,34,44,0.96)] px-6 py-4 sm:flex-row",
+      "sticky bottom-0 z-10 -mx-6 -mb-6 mt-auto flex flex-col-reverse justify-end gap-2 border-t border-hairline bg-[rgba(17,34,44,0.96)] px-6 py-4 sm:flex-row",
       className
     )}
     {...props}
@@ -96,7 +97,7 @@ const SheetTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-7 tracking-tight text-foreground", className)}
+    className={cn("text-headline font-semibold tracking-tight text-foreground", className)}
     {...props}
   />
 ))

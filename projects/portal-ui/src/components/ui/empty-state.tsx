@@ -13,7 +13,7 @@ export interface EmptyStateProps {
   className?: string
 }
 
-// Estado vacío: icono 16 en círculo 40 (bg-muted), título 16/24, texto 14 muted.
+// Estado vacío centrado: icono en círculo de filete (48), título headline, texto body secundario.
 export function EmptyState({ icon, title, description, action, className }: EmptyStateProps) {
   return (
     <div
@@ -25,14 +25,14 @@ export function EmptyState({ icon, title, description, action, className }: Empt
       {icon ? (
         <div
           aria-hidden="true"
-          className="mb-1 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground [&_svg]:size-4"
+          className="mb-1 flex size-12 items-center justify-center rounded-full border border-hairline-strong bg-surface-1 text-[#8AA2B0] [&_svg]:size-4"
         >
           {icon}
         </div>
       ) : null}
-      <p className="text-base font-semibold leading-6 text-foreground">{title}</p>
+      <p className="text-headline font-semibold text-foreground">{title}</p>
       {description ? (
-        <p className="line-clamp-2 max-w-sm text-sm leading-[22px] text-muted-foreground">{description}</p>
+        <p className="line-clamp-2 max-w-sm text-body text-[#8AA2B0]">{description}</p>
       ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

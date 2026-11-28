@@ -1,14 +1,17 @@
 import * as React from "react"
+import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { SPRING } from "@/lib/motion"
 
-// Grupo de selección única (Mes | Semana | Agenda). Implementado a mano para no
-// sumar @radix-ui/react-toggle-group: role="radiogroup" + role="radio", flechas
-// mueven y seleccionan, Tab entra y sale.
+// Grupo de selección única (Mes | Semana | Agenda) en modo segmentado. Implementado a mano
+// para no sumar @radix-ui/react-toggle-group: role="radiogroup" + role="radio", flechas
+// mueven y seleccionan, Tab entra y sale. La píldora activa es un motion.span con layoutId.
 
 type ToggleGroupContextValue = {
   value: string | undefined
   select: (value: string) => void
+  indicatorId: string
 }
 
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue | null>(null)
@@ -18,11 +21,12 @@ export interface ToggleGroupProps
   value?: string
   defaultValue?: string
   onValueChange?: (value: string) => void
+  indicatorId?: string
   "aria-label": string
 }
 
 const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
-  ({ className, value, defaultValue, onValueChange, children, ...props }, ref) => {
+  ({ className, value, defaultValue, onValueChange, indicatorId, children, ...props }, ref) => {
     const [inner, setInner] = React.useState<string | undefined>(defaultValue)
     const current = value ?? inner
 
@@ -35,12 +39,14 @@ const ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(
     )
 
     return (
-      <ToggleGroupContext.Provider value={{ value: current, select }}>
+      <ToggleGroupContext.Provider
+        value={{ value: current, select, indicatorId: indicatorId ?? "toggle-pill" }}
+      >
         <div
           ref={ref}
           role="radiogroup"
           className={cn(
-            "inline-flex items-center gap-0.5 rounded-md border border-border bg-background p-0.5",
+            "inline-flex items-center gap-1 rounded-full border border-hairline bg-surface-1 p-1",
             className
           )}
           {...props}
@@ -94,12 +100,20 @@ const ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps
         onClick={() => ctx.select(value)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "inline-flex min-h-11 items-center justify-center gap-2 rounded-[4px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-secondary data-[state=on]:text-foreground md:min-h-8 [&_svg]:size-4 [&_svg]:shrink-0",
+          "relative inline-flex h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=on]:text-foreground md:h-9 [&_svg]:size-4 [&_svg]:shrink-0",
           className
         )}
         {...props}
       >
-        {children}
+        {checked ? (
+          <motion.span
+            aria-hidden="true"
+            layoutId={ctx.indicatorId}
+            transition={SPRING}
+            className="absolute inset-0 z-0 rounded-full border border-hairline-strong bg-surface-2"
+          />
+        ) : null}
+        <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
       </button>
     )
   }
