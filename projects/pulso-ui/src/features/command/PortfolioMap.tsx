@@ -48,7 +48,7 @@ export function PortfolioMap({ ranked }: PortfolioMapProps) {
   if (ranked.length === 0) {
     return (
       <div id="portfolio-map" className="portfolio-map">
-        <div className="empty-state px-2 py-6 text-body text-[#8AA2B0]">El mapa aparecerá con la cartera.</div>
+        <div className="empty-state px-2 py-6 text-body text-ink-3">El mapa aparecerá con la cartera.</div>
       </div>
     )
   }
@@ -74,7 +74,7 @@ export function PortfolioMap({ ranked }: PortfolioMapProps) {
               style={{ height: `${barPx}px` }}
             />
             <span className="relative block truncate text-caption font-semibold text-foreground">{company.name}</span>
-            <small className="relative block text-caption tabular-nums text-[#8AA2B0]">{score}/100</small>
+            <small className="relative block text-caption tabular-nums text-ink-3">{score}/100</small>
           </button>
         )
       })}

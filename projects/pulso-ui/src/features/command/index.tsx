@@ -31,7 +31,7 @@ export default function CommandView() {
               <p className="eyebrow">SIGUIENTE MEJOR ACCIÓN</p>
               <h2 className="text-headline font-semibold text-foreground">Cola priorizada</h2>
             </div>
-            <span className="shrink-0 rounded-full border border-hairline px-3 py-1 text-caption text-[#8AA2B0]">
+            <span className="shrink-0 rounded-full border border-hairline px-3 py-1 text-caption text-ink-3">
               Impacto × evidencia
             </span>
           </div>
@@ -44,12 +44,12 @@ export default function CommandView() {
           <ol className="mt-4 space-y-3">
             {METHOD_STEPS.map((step, index) => (
               <li key={step} className="flex items-center gap-3 text-body text-foreground">
-                <b className="w-6 text-caption tabular-nums text-[#8AA2B0]">{String(index + 1).padStart(2, '0')}</b>
+                <b className="w-6 text-caption tabular-nums text-ink-3">{String(index + 1).padStart(2, '0')}</b>
                 <span>{step}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-4 text-caption text-[#8AA2B0]">Nunca presentamos una estimación como dinero perdido confirmado.</p>
+          <p className="mt-4 text-caption text-ink-3">Nunca presentamos una estimación como dinero perdido confirmado.</p>
         </section>
 
         <section className="surface rounded-card p-5 lg:col-span-2">
@@ -63,7 +63,7 @@ export default function CommandView() {
         <section className="surface rounded-card p-5">
           <p className="eyebrow">AUTONOMÍA</p>
           <h2 className="mt-1 text-headline font-semibold text-foreground">Agente en espera</h2>
-          <p className="mt-2 text-body text-[#8AA2B0]">
+          <p className="mt-2 text-body text-ink-3">
             Conectá Gemini para consultar tus fuentes y preparar borradores que puedas revisar.
           </p>
           <Button variant="secondary" className="mt-4 w-full" onClick={() => go('agent')}>

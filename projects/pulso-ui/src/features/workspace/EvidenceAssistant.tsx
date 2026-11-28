@@ -114,16 +114,21 @@ export function EvidenceAssistant({ kind, records }: { kind: RecordKind; records
   }
 
   return (
-    <section className="surface flex flex-col gap-4 rounded-card p-5" aria-labelledby="assistant-title">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <p className="eyebrow">IA / ASISTENCIA CON FUENTES</p>
-          <h3 id="assistant-title" className="text-headline text-ink">
+    // Plegado por defecto: la IA es opcional y no debe empujar la evidencia fuera de la pantalla.
+    <details className="group surface rounded-card p-5" aria-labelledby="assistant-title">
+      <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-col gap-1">
+          <span className="eyebrow">IA / ASISTENCIA CON FUENTES</span>
+          <span id="assistant-title" className="text-headline text-ink">
             {kind === 'case' ? 'Consultar la biblioteca de casos' : 'Consultar el conocimiento guardado'}
-          </h3>
-        </div>
-        <span className="rounded-full border border-hairline px-3 py-1 text-caption text-ink-2">Revisión humana</span>
-      </div>
+          </span>
+        </span>
+        <span className="flex items-center gap-3">
+          <span className="rounded-full border border-hairline px-3 py-1 text-caption text-ink-2">Revisión humana</span>
+          <span aria-hidden="true" className="text-ink-3 transition-transform group-open:rotate-45">+</span>
+        </span>
+      </summary>
+      <div className="mt-4 flex flex-col gap-4">
       <p className="text-caption text-ink-2">
         Al ejecutar se envían al proveedor de IA activo los textos de este expediente. La IA propone; las fuentes originales se conservan.
       </p>
@@ -226,7 +231,8 @@ export function EvidenceAssistant({ kind, records }: { kind: RecordKind; records
           </div>
         )}
       </div>
-    </section>
+      </div>
+    </details>
   )
 }
 

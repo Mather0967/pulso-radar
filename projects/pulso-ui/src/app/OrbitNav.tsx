@@ -168,10 +168,19 @@ export function OrbitNav() {
   }))
 
   return (
+    <>
+    {/* Velo detrás de la órbita abierta: los íconos no se mezclan con el contenido de la página. */}
+    <div
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none fixed inset-0 z-40 bg-[rgba(10,21,28,0.55)] backdrop-blur-md transition-opacity duration-200',
+        open ? 'opacity-100' : 'opacity-0',
+      )}
+    />
     <nav
       aria-label="Principal"
       ref={navRef}
-      className="fixed bottom-6 left-6 z-50"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-50 md:bottom-6 md:left-6"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       onKeyDown={onKeyDown}
@@ -216,5 +225,6 @@ export function OrbitNav() {
         </ul>
       )}
     </nav>
+    </>
   )
 }

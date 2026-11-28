@@ -66,8 +66,8 @@ export default function CompaniesView() {
 
   return (
     <div id="companies-view" className="space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <Input
             id="company-search"
             type="search"
@@ -75,10 +75,10 @@ export default function CompaniesView() {
             placeholder="Buscar empresa, sector o ciudad"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-11 rounded-full md:h-9 md:w-72"
+            className="h-11 rounded-full sm:w-64 md:h-9"
           />
           <Select value={stage} onValueChange={(value) => setStage(value as StageFilter)}>
-            <SelectTrigger id="company-filter" aria-label="Filtrar por etapa" className="h-11 w-full rounded-full md:h-9 md:w-56">
+            <SelectTrigger id="company-filter" aria-label="Filtrar por etapa" className="h-11 w-full rounded-full sm:w-52 md:h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -90,7 +90,7 @@ export default function CompaniesView() {
               ))}
             </SelectContent>
           </Select>
-          <div className="flex items-center gap-3 px-1">
+          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap px-1">
             <Switch id="company-show-archived" checked={showArchived} onCheckedChange={setShowArchived} />
             <Label htmlFor="company-show-archived" className="text-body text-ink-2">
               Ver archivadas
@@ -98,7 +98,7 @@ export default function CompaniesView() {
           </div>
         </div>
         {canEdit && (
-          <Button id="add-company" className="h-11 md:h-9" onClick={() => setFormOpen(true)}>
+          <Button id="add-company" className="h-11 self-start md:h-9" onClick={() => setFormOpen(true)}>
             Agregar empresa
           </Button>
         )}

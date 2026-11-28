@@ -29,13 +29,13 @@ export default function ResearchView() {
       {selected ? (
         <>
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <p className="text-caption text-[#8AA2B0]">Presencia pública, referencias internacionales y una comparación que se puede revisar.</p>
+            <p className="text-caption text-ink-3">Presencia pública, referencias internacionales y una comparación que se puede revisar.</p>
             <CompanyPicker value={selected.id} onChange={(id) => go('research', id)} />
           </div>
           <ResearchPanel key={selected.id} companyId={selected.id} />
         </>
       ) : (
-        <div className="surface rounded-card p-5 text-body text-[#8AA2B0]">
+        <div className="surface rounded-card p-5 text-body text-ink-3">
           Agregá una empresa para investigar su presencia pública y preparar escenarios.
         </div>
       )}

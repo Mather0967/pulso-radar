@@ -85,7 +85,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
 
   if (!company) {
     return (
-      <div className="surface rounded-card p-5 text-body text-[#8AA2B0]">
+      <div className="surface rounded-card p-5 text-body text-ink-3">
         Agregá una empresa para investigar su presencia pública y preparar escenarios.
       </div>
     )
@@ -175,29 +175,29 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
           <p className="eyebrow">ENTRADA DE INVESTIGACIÓN</p>
           <h2 className="mt-1 text-headline font-semibold text-foreground">Empresa objetivo</h2>
           <form id="research-form" className="mt-4 space-y-3" onSubmit={saveFootprint} key={company.id}>
-            <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label className="grid gap-1.5 text-caption text-ink-3">
               Sitio web
               <Input name="website" type="url" placeholder="https://empresa.com" defaultValue={company.website ?? ''} disabled={!canEdit} id="research-web" />
             </label>
             <div className="grid gap-3 md:grid-cols-2">
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Instagram
                 <Input name="instagram" placeholder="@empresa o URL" defaultValue={company.footprint?.instagram ?? ''} disabled={!canEdit} id="research-instagram" />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Facebook
                 <Input name="facebook" placeholder="URL pública" defaultValue={company.footprint?.facebook ?? ''} disabled={!canEdit} id="research-facebook" />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 LinkedIn
                 <Input name="linkedin" placeholder="URL pública" defaultValue={company.footprint?.linkedin ?? ''} disabled={!canEdit} id="research-linkedin" />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Google Maps
                 <Input name="maps" placeholder="URL o ficha" defaultValue={company.footprint?.maps ?? ''} disabled={!canEdit} id="research-maps" />
               </label>
             </div>
-            <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label className="grid gap-1.5 text-caption text-ink-3">
               Observaciones públicas
               <Textarea
                 name="notes"
@@ -234,15 +234,15 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="surface rounded-control p-3">
                   <b className="block text-title text-foreground">{footprint?.channels.length} canales</b>
-                  <span className="text-caption text-[#8AA2B0]">Dato aportado</span>
+                  <span className="text-caption text-ink-3">Dato aportado</span>
                 </div>
                 <div className="surface rounded-control p-3">
                   <b className="block text-title text-foreground">{evidence}</b>
-                  <span className="text-caption text-[#8AA2B0]">Referencias registradas</span>
+                  <span className="text-caption text-ink-3">Referencias registradas</span>
                 </div>
                 <div className="surface rounded-control p-3">
                   <b className="block text-title text-foreground">{footprint?.gaps.length} vacíos</b>
-                  <span className="text-caption text-[#8AA2B0]">No implica ausencia real</span>
+                  <span className="text-caption text-ink-3">No implica ausencia real</span>
                 </div>
               </div>
 
@@ -259,27 +259,27 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
                             Abrir fuente
                           </a>
                         ) : (
-                          <span className="text-caption text-[#8AA2B0]">Dato sin URL</span>
+                          <span className="text-caption text-ink-3">Dato sin URL</span>
                         )}
                       </div>
                     )
                   })
                 ) : (
-                  <p className="text-caption text-[#8AA2B0]">Sin enlaces todavía.</p>
+                  <p className="text-caption text-ink-3">Sin enlaces todavía.</p>
                 )}
               </div>
 
               <h3 className="mt-5 text-body font-semibold text-foreground">Hipótesis para validar</h3>
-              <p className="mt-1 text-caption text-[#8AA2B0]">{footprint?.hypothesis}</p>
+              <p className="mt-1 text-caption text-ink-3">{footprint?.hypothesis}</p>
               {company.footprint.notes && (
                 <>
                   <h3 className="mt-5 text-body font-semibold text-foreground">Observaciones</h3>
-                  <p className="mt-1 text-caption text-[#8AA2B0]">{company.footprint.notes}</p>
+                  <p className="mt-1 text-caption text-ink-3">{company.footprint.notes}</p>
                 </>
               )}
             </div>
           ) : (
-            <div id="footprint-result" className="text-body text-[#8AA2B0]">
+            <div id="footprint-result" className="text-body text-ink-3">
               Agregá enlaces y observaciones públicas para construir la primera huella.
             </div>
           )}
@@ -312,7 +312,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
           </div>
         </div>
 
-        <p role="status" className="text-caption text-[#8AA2B0]">
+        <p role="status" className="text-caption text-ink-3">
           {notice ?? (busy ? RUNNING_STATUS : DEFAULT_STATUS)}
         </p>
 

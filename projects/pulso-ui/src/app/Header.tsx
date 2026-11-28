@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ProgressiveBlur } from '@/components/motion-primitives/progressive-blur'
 import { SyncIndicator } from '@/components/SyncIndicator'
-import { Button } from '@/components/ui/button'
 import { ThemeSwitch } from '@/components/unlumen/theme-switch'
-import { useAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
 import type { View } from './routes'
-import { VIEW_META, emitShellAction } from './views'
+import { VIEW_META } from './views'
 
 const SCROLL_THRESHOLD = 8
 
@@ -15,7 +13,6 @@ type HeaderProps = {
 }
 
 export function Header({ view }: HeaderProps) {
-  const { canEdit } = useAccess()
   const crumb = VIEW_META[view].crumb
   const scrolled = useScrolled()
 
@@ -36,24 +33,7 @@ export function Header({ view }: HeaderProps) {
 
         <div className="flex shrink-0 items-center gap-2">
           <SyncIndicator />
-          <span
-            id="ai-chip"
-            className="hidden h-8 items-center rounded-full border border-hairline-strong px-3 text-caption text-ink-2 sm:inline-flex"
-          >
-            Configurar IA
-          </span>
           <ThemeSwitch id="theme-toggle" className="size-11 md:size-9" />
-          {canEdit ? (
-            <Button
-              id="quick-add"
-              variant="ghost"
-              size="sm"
-              onClick={() => emitShellAction('add-company', view)}
-              className="hidden sm:inline-flex"
-            >
-              + Empresa
-            </Button>
-          ) : null}
         </div>
       </header>
       <div

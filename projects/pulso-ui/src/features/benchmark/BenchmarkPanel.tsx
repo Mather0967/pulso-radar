@@ -25,25 +25,25 @@ function Hero({ economics }: { economics: Economics }) {
         <strong className="mt-2 block text-display font-semibold tabular-nums text-foreground">
           USD <AnimatedNumber value={Math.round(economics.labor)} />
         </strong>
-        <small className="text-caption text-[#8AA2B0]">
+        <small className="text-caption text-ink-3">
           {economics.hours} horas × {money(economics.cost)} por hora
         </small>
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="surface rounded-control p-3">
           <b className="block text-title tabular-nums text-foreground">{money(economics.revenue)}</b>
-          <span className="text-caption text-[#8AA2B0]">Margen del escenario de oportunidades declaradas</span>
+          <span className="text-caption text-ink-3">Margen del escenario de oportunidades declaradas</span>
         </div>
         <div className="surface rounded-control p-3">
           <b className="block text-title tabular-nums text-foreground">{economics.margin}%</b>
-          <span className="text-caption text-[#8AA2B0]">Margen ingresado</span>
+          <span className="text-caption text-ink-3">Margen ingresado</span>
         </div>
         <div className="surface rounded-control p-3">
           <b className="block text-title text-foreground">Pendiente</b>
-          <span className="text-caption text-[#8AA2B0]">Ahorro validado con el piloto</span>
+          <span className="text-caption text-ink-3">Ahorro validado con el piloto</span>
         </div>
       </div>
-      <p className="mt-4 text-caption text-[#8AA2B0]">
+      <p className="mt-4 text-caption text-ink-3">
         Estas cifras dependen de los datos ingresados. No prueban pérdidas, demanda ni dinero recuperable. Registrá la
         fuente de las cifras en el expediente y usá el piloto para medir resultados reales.
       </p>
@@ -64,7 +64,7 @@ export function BenchmarkPanel({ companyId }: { companyId: string }) {
   const references = useMemo(() => referencesFor(company?.sector), [company?.sector])
 
   if (!company) {
-    return <div className="surface rounded-card p-5 text-body text-[#8AA2B0]">Agregá una empresa primero.</div>
+    return <div className="surface rounded-card p-5 text-body text-ink-3">Agregá una empresa primero.</div>
   }
 
   const base = company.economics ?? DEFAULTS
@@ -97,24 +97,24 @@ export function BenchmarkPanel({ companyId }: { companyId: string }) {
           <h2 className="mt-1 text-headline font-semibold text-foreground">Supuestos editables</h2>
           <form id="economics-form" key={formKey} onSubmit={submit} className="mt-4 space-y-3">
             <div className="grid gap-3 md:grid-cols-2">
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Horas manuales / mes
                 <Input id="manual-hours" name="hours" type="number" min={0} defaultValue={base.hours} disabled={!canEdit} />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Costo por hora (USD)
                 <Input id="hour-cost" name="cost" type="number" min={0} defaultValue={base.cost} disabled={!canEdit} />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Oportunidades perdidas / mes
                 <Input id="missed-leads" name="leads" type="number" min={0} defaultValue={base.leads} disabled={!canEdit} />
               </label>
-              <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+              <label className="grid gap-1.5 text-caption text-ink-3">
                 Ticket promedio (USD)
                 <Input id="average-ticket" name="ticket" type="number" min={0} defaultValue={base.ticket} disabled={!canEdit} />
               </label>
             </div>
-            <label className="grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label className="grid gap-1.5 text-caption text-ink-3">
               Margen bruto estimado (%)
               <Input id="gross-margin" name="margin" type="number" min={0} max={100} defaultValue={base.margin} disabled={!canEdit} />
             </label>
@@ -133,10 +133,10 @@ export function BenchmarkPanel({ companyId }: { companyId: string }) {
             {company.economics ? (
               <Hero economics={company.economics} />
             ) : (
-              <p className="text-body text-[#8AA2B0]">{EMPTY_GAP}</p>
+              <p className="text-body text-ink-3">{EMPTY_GAP}</p>
             )}
           </div>
-          <p role="status" className="mt-4 text-caption text-[#8AA2B0]">
+          <p role="status" className="mt-4 text-caption text-ink-3">
             {status ?? ''}
           </p>
         </section>

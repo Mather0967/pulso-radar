@@ -123,7 +123,7 @@
   --hairline-strong: rgba(17, 34, 44, 0.16);
   --ink: #11222c;
   --ink-2: #405c6b;
-  --ink-3: #5b7d8f;
+  --ink-3: #4d6c7d;
   --ink-on-accent: #0a151c;
   --line: var(--hairline);
   --line-strong: var(--hairline-strong);
@@ -143,7 +143,7 @@
 }
 
 [data-theme="light"] .eyebrow {
-  color: #b3511b;
+  color: var(--ink-2);
 }
 
 /* Utilidades de Tailwind con hex fijo (surface-1/2, rivect-ink): mismas capas que las variables. */
@@ -164,7 +164,7 @@
 }
 
 [data-theme="light"] .text-rivect-ink-3 {
-  color: #5b7d8f;
+  color: #4d6c7d;
 }
 
 @layer base {
@@ -357,7 +357,7 @@
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #ff9a63;
+    color: var(--ink-3);
   }
 
   /* Resplandor que sigue el cursor: máximo 8 % de mandarín (variables --mx / --my fijadas por useSpotlight). */

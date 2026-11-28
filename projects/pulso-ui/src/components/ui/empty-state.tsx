@@ -25,14 +25,14 @@ export function EmptyState({ icon, title, description, action, className }: Empt
       {icon ? (
         <div
           aria-hidden="true"
-          className="mb-1 flex size-12 items-center justify-center rounded-full border border-hairline-strong bg-surface-1 text-[#8AA2B0] [&_svg]:size-4"
+          className="mb-1 flex size-12 items-center justify-center rounded-full border border-hairline-strong bg-surface-1 text-ink-3 [&_svg]:size-4"
         >
           {icon}
         </div>
       ) : null}
       <p className="text-headline font-semibold text-foreground">{title}</p>
       {description ? (
-        <p className="line-clamp-2 max-w-sm text-body text-[#8AA2B0]">{description}</p>
+        <p className="line-clamp-2 max-w-sm text-body text-ink-3">{description}</p>
       ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

@@ -85,9 +85,16 @@ export function RecordsPanel({ companyId, kind }: { companyId: string; kind: Rec
   return (
     <div className="flex flex-col gap-6">
       {canEdit ? (
-        <section className="surface flex flex-col gap-4 rounded-card p-5">
-          <p className="eyebrow">{isCase ? 'CASO INTERNACIONAL DOCUMENTADO' : 'CAPTURA CON TRAZABILIDAD'}</p>
-          <h3 className="text-headline text-ink">{isCase ? 'Agregar caso comparable' : 'Registrar una observación'}</h3>
+        // Plegado cuando ya hay registros: la lista queda arriba y el formulario no ocupa la pantalla.
+        <details className="group surface rounded-card p-5" open={all.length === 0}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <span className="flex flex-col gap-1">
+              <span className="eyebrow">{isCase ? 'CASO INTERNACIONAL DOCUMENTADO' : 'CAPTURA CON TRAZABILIDAD'}</span>
+              <span className="text-headline text-ink">{isCase ? 'Agregar caso comparable' : 'Registrar una observación'}</span>
+            </span>
+            <span aria-hidden="true" className="text-ink-3 transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="mt-4 flex flex-col gap-4">
           {!isCase && !companyId && <p className="text-caption text-ink-2">Agregá o seleccioná una empresa para comenzar.</p>}
           <form id="v1-record" ref={formRef} className="flex flex-col gap-4" onSubmit={onSubmit}>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -155,7 +162,8 @@ export function RecordsPanel({ companyId, kind }: { companyId: string; kind: Rec
               <Button type="submit">Guardar registro</Button>
             </div>
           </form>
-        </section>
+          </div>
+        </details>
       ) : (
         <p className="text-caption text-ink-2">Modo solo lectura: no se pueden agregar ni editar registros.</p>
       )}

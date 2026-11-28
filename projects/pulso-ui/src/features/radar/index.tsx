@@ -185,7 +185,7 @@ export default function RadarView() {
           )}
         </div>
 
-        <p id="radar-status" role="status" aria-live="polite" className="mt-3 text-caption text-[#8AA2B0]">
+        <p id="radar-status" role="status" aria-live="polite" className="mt-3 text-caption text-ink-3">
           {statusText}
         </p>
 
@@ -216,7 +216,7 @@ export default function RadarView() {
                   )}
                   <span className="min-w-0">
                     <b className="block truncate font-semibold text-foreground">{business.tags.name}</b>
-                    <small className="text-caption text-[#8AA2B0]">{business.tags.shop} · registro OSM</small>
+                    <small className="text-caption text-ink-3">{business.tags.shop} · registro OSM</small>
                   </span>
                 </label>
               )
@@ -226,12 +226,12 @@ export default function RadarView() {
         )}
 
         {matches.length > LIST_LIMIT && (
-          <p className="mt-3 text-caption text-[#8AA2B0]">
+          <p className="mt-3 text-caption text-ink-3">
             Mostrando {LIST_LIMIT} de {matches.length}. Buscá para acotar la lista.
           </p>
         )}
 
-        <p className="mt-4 text-caption text-[#8AA2B0]">
+        <p className="mt-4 text-caption text-ink-3">
           © OpenStreetMap contributors, ODbL. Un registro nuevo no significa una empresa nueva ni intención de compra.
         </p>
       </section>

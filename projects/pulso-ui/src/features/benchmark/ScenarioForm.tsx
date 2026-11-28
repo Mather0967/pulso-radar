@@ -60,7 +60,7 @@ export function ScenarioForm({
           const [label, unit] = INPUT_LABELS[key]
           const percent = key === 'margin' || key === 'conversion' || key === 'cashShare'
           return (
-            <label key={key} className="grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label key={key} className="grid gap-1.5 text-caption text-ink-3">
               <span>
                 {label} <small>{unit}</small>
               </span>
@@ -78,7 +78,7 @@ export function ScenarioForm({
           )
         })}
       </div>
-      <p className="text-caption text-[#8AA2B0]">
+      <p className="text-caption text-ink-3">
         Los valores heredados de Escenarios son supuestos, no cifras verificadas. Cero significa cero; vacío significa
         desconocido. El margen debe excluir los gastos fijos que se computen aparte. Usá reducción de gasto real = 0 % si
         el tiempo se reinvierte en otras tareas.
@@ -88,18 +88,18 @@ export function ScenarioForm({
         {finance.assumptions.map((item, index) => (
           <fieldset key={item.id} className="surface rounded-control p-3">
             <legend className="px-1 text-caption text-foreground">{item.label}</legend>
-            <label className="mt-1 grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label className="mt-1 grid gap-1.5 text-caption text-ink-3">
               Reducción de tiempo (%)
               <Input name={`reduction${index}`} type="number" min={0} max={100} step="any" defaultValue={item.reduction} disabled={!canEdit} />
             </label>
-            <label className="mt-2 grid gap-1.5 text-caption text-[#8AA2B0]">
+            <label className="mt-2 grid gap-1.5 text-caption text-ink-3">
               Recuperación de oportunidades (%)
               <Input name={`recovery${index}`} type="number" min={0} max={100} step="any" defaultValue={item.recovery} disabled={!canEdit} />
             </label>
           </fieldset>
         ))}
       </div>
-      <p className="text-caption text-[#8AA2B0]">
+      <p className="text-caption text-ink-3">
         20/40/60 % y 10/25/40 % son puntos de partida ilustrativos, no resultados de empresas multinacionales.
       </p>
       {error && (

@@ -106,14 +106,14 @@ export function CompanyCard({ company, canEdit, autoOpen = false, onAutoOpened, 
               Restaurar
             </Button>
           ) : (
-            <Button variant="ghost" size="sm" onClick={() => onArchive(company.id)} aria-label={`Archivar ${company.name}`}>
+            <Button variant="ghost" size="sm" className="rounded-full border border-hairline" onClick={() => onArchive(company.id)} aria-label={`Archivar ${company.name}`}>
               Archivar
             </Button>
           )}
           <Button
             variant="ghost"
             size="sm"
-            className="text-destructive hover:text-destructive"
+            className="rounded-full border border-hairline text-destructive hover:text-destructive"
             onClick={() => {
               if (window.confirm('¿Eliminar esta empresa de la cartera local?')) onRemove(company.id)
             }}

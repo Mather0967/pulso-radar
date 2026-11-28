@@ -43,6 +43,7 @@ export default {
         },
         'surface-1': '#0f1d26',
         'surface-2': '#11222c',
+        ink: { DEFAULT: 'var(--ink)', 2: 'var(--ink-2)', 3: 'var(--ink-3)' },
         hairline: 'var(--hairline)',
         'hairline-strong': 'var(--hairline-strong)',
         rivect: {

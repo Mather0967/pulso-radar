@@ -35,7 +35,7 @@ export function MetricsRow({ total, companies, ready, demos }: MetricsRowProps) 
             <AnimatedNumber value={shown(Math.round(total))} springOptions={spring} />
           )}
         </strong>
-        <small className="mt-3 block text-caption text-[#8AA2B0]">
+        <small className="mt-3 block text-caption text-ink-3">
           Rango orientativo de la cartera. No es ahorro confirmado.
         </small>
       </article>
@@ -72,7 +72,7 @@ function MetricCard({
       <strong id={id} className="mt-2 block text-title font-semibold tabular-nums text-foreground">
         {children}
       </strong>
-      <small className="mt-1 block text-caption text-[#8AA2B0]">{note}</small>
+      <small className="mt-1 block text-caption text-ink-3">{note}</small>
     </article>
   )
 }

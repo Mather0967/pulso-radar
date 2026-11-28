@@ -131,7 +131,7 @@ export default function AgentView() {
 
         <details className="mt-4 rounded-control border border-hairline p-4">
           <summary className="cursor-pointer text-body font-semibold text-foreground">Conexión de IA</summary>
-          <p className="mt-3 text-caption text-[#8AA2B0]">
+          <p className="mt-3 text-caption text-ink-3">
             NVIDIA analiza el informe y Tavily consulta las fuentes públicas. Si NVIDIA todavía no está conectado, se
             mantiene Groq. La clave temporal de Gemini se usa sólo en las consultas de evidencia.
           </p>
@@ -153,10 +153,10 @@ export default function AgentView() {
               Borrar
             </Button>
           </div>
-          <small id="gemini-key-state" className="mt-2 block text-caption text-[#8AA2B0]">
+          <small id="gemini-key-state" className="mt-2 block text-caption text-ink-3">
             {keyReady ? 'Gemini listo durante esta pestaña' : 'Sin clave temporal'}
           </small>
-          <p className="mt-3 text-caption text-[#8AA2B0]">
+          <p className="mt-3 text-caption text-ink-3">
             Prototipo: NVIDIA DeepSeek V4.1 Flash está preparado. Para activarlo, configurá NVIDIA_API_KEY en el servidor;
             para investigación web agregá TAVILY_API_KEY. Las claves no se guardan en el navegador.
           </p>
@@ -167,7 +167,7 @@ export default function AgentView() {
 
         <div className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div>
-            <p className="mb-2 text-caption text-[#8AA2B0]">Empresa a analizar</p>
+            <p className="mb-2 text-caption text-ink-3">Empresa a analizar</p>
             <CompanyPicker value={selectedId} onChange={(id) => go('agent', id)} />
           </div>
           <div className="flex flex-wrap gap-2">
@@ -186,7 +186,7 @@ export default function AgentView() {
           </div>
         </div>
 
-        <p role="status" aria-live="polite" className="mt-4 text-caption text-[#8AA2B0]">
+        <p role="status" aria-live="polite" className="mt-4 text-caption text-ink-3">
           {notice}
         </p>
       </section>
@@ -210,7 +210,7 @@ export default function AgentView() {
               <p className="mt-3 whitespace-pre-wrap text-body text-foreground">{analysis.text}</p>
             </>
           ) : (
-            <p className="text-body text-[#8AA2B0]">Todavía no hay un análisis para mostrar.</p>
+            <p className="text-body text-ink-3">Todavía no hay un análisis para mostrar.</p>
           )}
         </div>
       </section>
@@ -218,30 +218,30 @@ export default function AgentView() {
       <section className="surface rounded-card p-5">
         <p className="eyebrow">AGENTE</p>
         <h2 className="mt-1 text-headline font-semibold text-foreground">Historial del agente</h2>
-        {agentError && <p className="mt-3 text-body text-[#8AA2B0]">{agentError}</p>}
+        {agentError && <p className="mt-3 text-body text-ink-3">{agentError}</p>}
         {!agentError && agent && agent.available === false && (
-          <p className="mt-3 text-body text-[#8AA2B0]">{agent.error}</p>
+          <p className="mt-3 text-body text-ink-3">{agent.error}</p>
         )}
         {!agentError && agent?.available !== false && (
           <>
             {agent?.lastRun && (
-              <p className="mt-3 text-caption text-[#8AA2B0]">
+              <p className="mt-3 text-caption text-ink-3">
                 Última revisión: {new Date(agent.lastRun).toLocaleString('es-UY')}
               </p>
             )}
             {runs.length === 0 ? (
-              <p className="mt-3 text-body text-[#8AA2B0]">Todavía no hay ejecuciones del agente.</p>
+              <p className="mt-3 text-body text-ink-3">Todavía no hay ejecuciones del agente.</p>
             ) : (
               <ol className="mt-3">
                 {runs.map((run, index) => (
                   <li key={`${run.at}-${index}`} className="border-t border-hairline py-3">
                     <p className="text-body text-foreground">{new Date(run.at).toLocaleString('es-UY')}</p>
-                    <p className="text-caption text-[#8AA2B0]">
+                    <p className="text-caption text-ink-3">
                       {run.businessCount} registros · {run.signalCount} señales
                       {run.newBusinesses?.length ? ` · ${run.newBusinesses.length} registros nuevos` : ''}
                     </p>
                     {run.errors?.map((err) => (
-                      <p key={err.source} className="text-caption text-[#8AA2B0]">
+                      <p key={err.source} className="text-caption text-ink-3">
                         {err.source}: {err.message}
                       </p>
                     ))}

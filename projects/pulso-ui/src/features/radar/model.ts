@@ -108,6 +108,11 @@ export function timeoutSignal(ms: number): AbortSignal {
 
 export function describeError(error: unknown, fallback = 'No se pudo completar la operación.'): string {
   if (error instanceof Error && error.name === 'TimeoutError') return 'La fuente demoró demasiado; volvé a intentar.'
-  if (error instanceof Error && error.message) return error.message
+  if (error instanceof Error && error.message) {
+    // Errores de red del navegador o del servidor llegan en inglés: se traducen a algo accionable.
+    if (/fetch failed|failed to fetch|networkerror|load failed|network request failed/i.test(error.message))
+      return 'sin conexión con la fuente; revisá la red y volvé a intentar'
+    return error.message
+  }
   return fallback
 }

@@ -63,7 +63,7 @@ export function ReportView({ report }: { report: ReportData }) {
     <div className="space-y-6">
       <header className="space-y-2">
         {generated && (
-          <p className="text-caption text-[#8AA2B0]">
+          <p className="text-caption text-ink-3">
             Informe: {generated}
             {report.model ? ` · ${report.model}` : ''} · Fuentes pendientes de revisión humana.
           </p>
@@ -81,7 +81,7 @@ export function ReportView({ report }: { report: ReportData }) {
         {report.search?.requested === false && (
           <p className="mt-2 text-body text-[#FF762E]">Análisis de datos aportados: no se consultó internet.</p>
         )}
-        {report.search?.warning && <p className="mt-2 text-caption text-[#8AA2B0]">{report.search.warning}</p>}
+        {report.search?.warning && <p className="mt-2 text-caption text-ink-3">{report.search.warning}</p>}
         <div className="mt-3 rounded-control border border-hairline p-3 text-body text-foreground">
           {report.identity?.reason} {refs(report.identity?.sourceIds)}
         </div>
@@ -100,7 +100,7 @@ export function ReportView({ report }: { report: ReportData }) {
               </p>
             ))
           ) : (
-            <p className="text-body text-[#8AA2B0]">No se encontraron hechos atribuibles con suficiente evidencia.</p>
+            <p className="text-body text-ink-3">No se encontraron hechos atribuibles con suficiente evidencia.</p>
           )}
         </div>
 
@@ -112,8 +112,8 @@ export function ReportView({ report }: { report: ReportData }) {
               const body = (
                 <>
                   <b className="block text-foreground">{channel.platform}</b>
-                  <span className="block text-caption text-[#8AA2B0]">{channel.reason}</span>
-                  <small className="block text-caption text-[#8AA2B0]">{hostOf(channel.url)}</small>
+                  <span className="block text-caption text-ink-3">{channel.reason}</span>
+                  <small className="block text-caption text-ink-3">{hostOf(channel.url)}</small>
                 </>
               )
               return href ? (
@@ -127,7 +127,7 @@ export function ReportView({ report }: { report: ReportData }) {
               )
             })
           ) : (
-            <p className="text-body text-[#8AA2B0]">
+            <p className="text-body text-ink-3">
               No se identificaron canales con fuente; esto no demuestra que no existan.
             </p>
           )}
@@ -171,7 +171,7 @@ export function ReportView({ report }: { report: ReportData }) {
               </article>
             ))
           ) : (
-            <p className="text-body text-[#8AA2B0]">
+            <p className="text-body text-ink-3">
               {report.search?.requested === false
                 ? 'El análisis sin búsqueda no consulta casos internacionales.'
                 : 'No se encontró un caso internacional suficientemente documentado. No se completó con ejemplos inventados.'}
@@ -204,7 +204,7 @@ export function ReportView({ report }: { report: ReportData }) {
               </article>
             ))
           ) : (
-            <p className="text-body text-[#8AA2B0]">Sin riesgos específicos documentados en esta búsqueda.</p>
+            <p className="text-body text-ink-3">Sin riesgos específicos documentados en esta búsqueda.</p>
           )}
         </div>
         <h4 className="mt-5 font-semibold text-foreground">Preguntas para la reunión</h4>
@@ -237,7 +237,7 @@ export function ReportView({ report }: { report: ReportData }) {
                     [{source.id}] {source.title}
                   </span>
                 )}
-                <small className="mt-1 block text-caption text-[#8AA2B0]">
+                <small className="mt-1 block text-caption text-ink-3">
                   {source.publisher} · {source.date || 'Sin fecha de publicación'} ·{' '}
                   {source.trace === 'tool_result'
                     ? 'URL presente en metadatos de búsqueda'

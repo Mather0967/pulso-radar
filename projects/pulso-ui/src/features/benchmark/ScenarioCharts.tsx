@@ -10,7 +10,7 @@ function HoursBars({ scenarios }: { scenarios: ScenarioRow[] }) {
   return (
     <div className="surface rounded-control p-4">
       <h4 className="text-body font-semibold text-foreground">Tiempo manual por mes</h4>
-      <p className="mb-3 text-caption text-[#8AA2B0]">Actual → automatizado; proyección editable.</p>
+      <p className="mb-3 text-caption text-ink-3">Actual → automatizado; proyección editable.</p>
       <div className="space-y-3">
         {scenarios.map((s, i) => (
           <div key={s.id} className="grid grid-cols-[6rem_1fr] items-center gap-3 text-caption">
@@ -25,7 +25,7 @@ function HoursBars({ scenarios }: { scenarios: ScenarioRow[] }) {
                   style={{ width: `${((s.hoursAfter ?? 0) / max) * 100}%`, background: COLORS[i] }}
                 />
               </div>
-              <b className="mt-1 block font-normal tabular-nums text-[#8AA2B0]">
+              <b className="mt-1 block font-normal tabular-nums text-ink-3">
                 {num(s.hoursBefore)} → {num(s.hoursAfter)} h
               </b>
             </div>
@@ -42,7 +42,7 @@ function CashBars({ scenarios }: { scenarios: ScenarioRow[] }) {
   return (
     <div className="surface rounded-control p-4">
       <h4 className="text-body font-semibold text-foreground">Cambio operativo mensual</h4>
-      <p className="mb-3 text-caption text-[#8AA2B0]">Ahorro efectivo + contribución adicional − costo mensual.</p>
+      <p className="mb-3 text-caption text-ink-3">Ahorro efectivo + contribución adicional − costo mensual.</p>
       <div className="space-y-3">
         {scenarios.map((s, i) => {
           const delta = s.monthlyDelta ?? 0
@@ -62,7 +62,7 @@ function CashBars({ scenarios }: { scenarios: ScenarioRow[] }) {
                   }}
                 />
               </div>
-              <b className="col-start-2 font-normal tabular-nums text-[#8AA2B0]">{money(s.monthlyDelta)}</b>
+              <b className="col-start-2 font-normal tabular-nums text-ink-3">{money(s.monthlyDelta)}</b>
             </div>
           )
         })}
@@ -75,7 +75,7 @@ function CashBars({ scenarios }: { scenarios: ScenarioRow[] }) {
 function CumulativeCurve({ scenarios }: { scenarios: ScenarioRow[] }) {
   const values = scenarios.flatMap((s) => s.cumulative.map((p) => p.value)).filter((v): v is number => v !== null)
   if (!values.length) {
-    return <p className="text-caption text-[#8AA2B0]">Completá costos y conversión para calcular la proyección.</p>
+    return <p className="text-caption text-ink-3">Completá costos y conversión para calcular la proyección.</p>
   }
   const low = Math.min(0, ...values)
   const high = Math.max(1, ...values)
@@ -84,7 +84,7 @@ function CumulativeCurve({ scenarios }: { scenarios: ScenarioRow[] }) {
   const label = 'Cambio operativo acumulado en doce meses, luego de descontar la implementación'
 
   return (
-    <svg viewBox="0 0 455 160" role="img" aria-label={label} className="h-auto w-full text-[#8AA2B0]">
+    <svg viewBox="0 0 455 160" role="img" aria-label={label} className="h-auto w-full text-ink-3">
       <line x1="45" x2="429" y1={y(0)} y2={y(0)} stroke="currentColor" opacity=".3" />
       <text x="2" y="17" fill="currentColor" fontSize="10">
         {money(high)}
@@ -120,7 +120,7 @@ export function ScenarioCharts({ finance }: { finance: Finance }) {
       <CashBars scenarios={finance.scenarios} />
       <div className="surface rounded-control p-4 md:col-span-2">
         <h4 className="text-body font-semibold text-foreground">Impacto acumulado en 12 meses</h4>
-        <p className="mb-3 text-caption text-[#8AA2B0]">
+        <p className="mb-3 text-caption text-ink-3">
           Descuenta el pago inicial; no incluye el valor de capacidad como ganancia.
         </p>
         <CumulativeCurve scenarios={finance.scenarios} />

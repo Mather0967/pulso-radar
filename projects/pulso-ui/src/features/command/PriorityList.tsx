@@ -43,14 +43,14 @@ export function PriorityList({ ranked, canEdit }: PriorityListProps) {
       onClick={() => go('workspace', company.id)}
       className="priority-row surface flex min-h-[44px] w-full items-center gap-4 rounded-card p-4 text-left transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <span className="w-6 shrink-0 text-caption font-semibold tabular-nums text-[#8AA2B0]">{index + 1}</span>
+      <span className="w-6 shrink-0 text-caption font-semibold tabular-nums text-ink-3">{index + 1}</span>
       <span className="min-w-0 flex-1">
         <b className="block truncate text-body font-semibold text-foreground">{company.name}</b>
-        <span className="block text-caption text-[#8AA2B0]">
+        <span className="block text-caption text-ink-3">
           {nextAction(company)} · {evidenceCount(company)} evidencias
         </span>
       </span>
-      <span className={cn('shrink-0 text-caption tabular-nums', opportunity(company) ? 'text-foreground' : 'text-[#8AA2B0]')}>
+      <span className={cn('shrink-0 text-caption tabular-nums', opportunity(company) ? 'text-foreground' : 'text-ink-3')}>
         {opportunity(company) ? `${money(opportunity(company))}/mes` : 'Sin estimar'}
       </span>
     </button>

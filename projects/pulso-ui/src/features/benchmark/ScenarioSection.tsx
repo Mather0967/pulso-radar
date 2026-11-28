@@ -93,7 +93,7 @@ export function ScenarioSection({
         </div>
       </details>
 
-      <p role="status" className="mt-3 text-caption text-[#8AA2B0]">
+      <p role="status" className="mt-3 text-caption text-ink-3">
         {status ?? ''}
       </p>
 
@@ -102,7 +102,7 @@ export function ScenarioSection({
           {finance.missing.length > 0 && (
             <div className="rounded-control border border-hairline-strong p-4">
               <b className="text-foreground">Comparación parcial</b>
-              <p className="mt-1 text-caption text-[#8AA2B0]">
+              <p className="mt-1 text-caption text-ink-3">
                 Falta: {finance.missing.map((key) => INPUT_LABELS[key][0]).join(', ')}. Las celdas
                 pendientes no equivalen a cero.
               </p>
@@ -113,11 +113,11 @@ export function ScenarioSection({
             {finance.scenarios.map((scenario) => (
               <article key={scenario.id} className="surface rounded-control p-4">
                 <p className="eyebrow">{scenario.label.toUpperCase()}</p>
-                <p className="mt-2 text-caption text-[#8AA2B0]">Cambio operativo / mes</p>
+                <p className="mt-2 text-caption text-ink-3">Cambio operativo / mes</p>
                 <div className="text-title font-semibold tabular-nums text-foreground">
                   <MoneyFigure value={scenario.monthlyDelta} />
                 </div>
-                <p className="mt-3 text-caption text-[#8AA2B0]">Horas liberadas / mes</p>
+                <p className="mt-3 text-caption text-ink-3">Horas liberadas / mes</p>
                 <div className="text-body font-semibold text-foreground">
                   <HoursFigure value={scenario.hoursSaved} />
                 </div>
@@ -125,11 +125,18 @@ export function ScenarioSection({
             ))}
           </div>
 
+          {/* Con supuestos incompletos la tabla es casi toda «Pendiente»: el detalle queda plegado. */}
+          <details className="group" open={finance.missing.length === 0}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-body font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="text-ink-3 transition-transform group-open:rotate-90">›</span>
+              Ver detalle de la proyección
+            </summary>
+            <div className="mt-4 space-y-5">
           <ScenarioCharts finance={finance} />
 
           <div className="overflow-x-auto rounded-control border border-hairline">
             <table className="w-full min-w-[32rem] text-left text-caption">
-              <caption className="p-3 text-left text-[#8AA2B0]">
+              <caption className="p-3 text-left text-ink-3">
                 Proyección mensual; no demuestra pérdidas actuales ni resultados garantizados
               </caption>
               <thead>
@@ -161,10 +168,12 @@ export function ScenarioSection({
               </tbody>
             </table>
           </div>
-          <p className="text-caption text-[#8AA2B0]">
+          <p className="text-caption text-ink-3">
             Sin beneficio mensual positivo, no hay plazo de recuperación calculable. La proyección excluye impuestos,
             financiación y cambios de demanda; validá los supuestos y medí el costo total en el piloto.
           </p>
+            </div>
+          </details>
 
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="secondary" className="min-h-11" onClick={exportCSV}>

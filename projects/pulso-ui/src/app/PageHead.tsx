@@ -14,7 +14,8 @@ export function PageHead({ view }: PageHeadProps) {
   const reduced = useReducedMotion()
   // Crear o agregar escribe datos: en modo solo lectura el botón no se muestra.
   const writes = meta.primaryAction !== 'open-dossier'
-  const showPrimary = !writes || canEdit
+  // Empresas ya trae su propio «Agregar empresa» junto a los filtros: no se duplica arriba.
+  const showPrimary = (!writes || canEdit) && view !== 'companies'
 
   return (
     <section className="flex flex-col gap-5 px-4 pb-6 pt-6 md:flex-row md:items-end md:justify-between md:px-8 md:pt-8">
