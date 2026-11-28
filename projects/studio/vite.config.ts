@@ -5,7 +5,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 import { rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-// `public/` también aloja las demos que se copian ahí (restaurantes/, odontologia/). Vite vaciaría la carpeta entera
+// `public/` también aloja las demos que se copian ahí (restaurantes/, odontologia/, automotora/). Vite vaciaría la carpeta entera
 // al compilar; en modo portal sólo se borra lo que genera el propio Studio: index.html y assets/.
 const cleanOwnOutput = () => ({
   name: 'clean-own-output',

@@ -305,8 +305,13 @@ test('RIVECT Studio: solo administradores con sesión, sin rutas fuera de la lis
     const js=await f.request('/studio/'+asset,admin);assert.equal(js.status,200);assert.match(js.headers.get('content-type'),/javascript/);
     for(const route of ['/studio/../server/main.mjs','/studio/%2e%2e/server/main.mjs','/studio/package.json','/studio/src/main.tsx'])assert.equal((await f.request(route,admin)).status,404,route);
     assert.equal((await f.request('/studio/',{...admin,method:'POST',body:{}})).status,405);
-    const names=(await(await f.request('/api/projects',admin)).json()).projects.map(p=>p.name);
+    const catalog=(await(await f.request('/api/projects',admin)).json()).projects;
+    const names=catalog.map(p=>p.name);
     assert.ok(names.includes('RIVECT Studio'),'el catálogo del portal lista Studio');
+    // Cada demo de gestión tiene su acceso en la tarjeta de Studio, y cada acceso abre una demo que existe.
+    const links=catalog.find(p=>p.id==='studio').links.map(l=>l.url);
+    assert.deepEqual(links,['/studio/restaurantes/','/studio/odontologia/','/studio/automotora/']);
+    for(const url of links)assert.equal((await f.request(url,admin)).status,200,url);
     assert.ok(names.includes('Rivect Retail Intelligence'),'y Retail');
   }finally{await f.close();}
 });
@@ -343,6 +348,25 @@ test('RIVECT Studio: la demo de clínicas odontológicas vive en /studio/odontol
     }
     assert.equal((await f.request('/studio/odontologia/favicon.svg',admin)).headers.get('content-type'),'image/svg+xml');
     for(const route of ['/studio/odontologia/../../server/main.mjs','/studio/odontologia/src/main.tsx','/studio/odontologia/.env'])assert.equal((await f.request(route,admin)).status,404,route);
+  }finally{await f.close();}
+});
+
+test('RIVECT Studio: la demo de automotoras vive en /studio/automotora/ solo con sesión de administrador',async()=>{
+  const f=await portalFixture();try{
+    assert.equal((await f.request('/studio/automotora/')).headers.get('location'),'/login');
+    const admin=await f.login('admin'),pulso=await f.login('pulso');
+    assert.equal((await f.request('/studio/automotora/',pulso)).status,403);
+    assert.equal((await f.request('/studio/automotora',admin)).headers.get('location'),'/studio/automotora/');
+    const html=await(await f.request('/studio/automotora/',admin)).text();assert.match(html,/<title>Costanera Autos/);
+    for(const kind of ['js','css']){
+      const file=html.match(new RegExp(`"/studio/automotora/(assets/[^"]+\\.${kind})"`))[1];
+      const res=await f.request('/studio/automotora/'+file,admin);assert.equal(res.status,200,file);
+    }
+    const font=html.match(/\/studio\/automotora\/assets\/[^"]+\.css/)[0];
+    const woff=(await(await f.request(font,admin)).text()).match(/\/studio\/automotora\/assets\/[^)"']+\.woff2/)[0];
+    assert.equal((await f.request(woff,admin)).headers.get('content-type'),'font/woff2');
+    assert.equal((await f.request('/studio/automotora/favicon.svg',admin)).headers.get('content-type'),'image/svg+xml');
+    for(const route of ['/studio/automotora/../../server/main.mjs','/studio/automotora/src/main.tsx','/studio/automotora/.env'])assert.equal((await f.request(route,admin)).status,404,route);
   }finally{await f.close();}
 });
 

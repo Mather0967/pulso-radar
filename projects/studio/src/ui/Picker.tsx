@@ -13,7 +13,7 @@ import { Mark } from './Studio';
 const EASE = [0.22, 1, 0.36, 1] as const;
 const PORTAL = import.meta.env.MODE === 'portal';
 /** Demos de gestión publicadas junto al Studio en el portal. */
-const MANAGEMENT: Record<string, string> = { restaurante: '/studio/restaurantes/', dental: '/studio/odontologia/' };
+const MANAGEMENT: Record<string, string> = { restaurante: '/studio/restaurantes/', dental: '/studio/odontologia/', automotora: '/studio/automotora/' };
 
 /**
  * Selector de rubros. Izquierda: la lista (elegir). Derecha: el escenario que se va a abrir, con su mapa real

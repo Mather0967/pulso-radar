@@ -1,0 +1,82 @@
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+@import "@fontsource/barlow/600.css";
+@import "@fontsource/barlow-semi-condensed/500.css";
+@import "@fontsource/barlow-semi-condensed/600.css";
+@import "@fontsource/barlow-semi-condensed/700.css";
+@import "tailwindcss";
+
+/*
+  Costanera Autos. Paleta tomada del propio rubro:
+  asfalto (panel y barra), hormigón (fondo del predio), chapa (superficies),
+  azul de la franja Mercosur de las patentes (acción principal) y ámbar de señalero (solo lo que pide atención).
+  Barlow nació de patentes y carteles viales: Semi Condensed para títulos y cifras, Barlow para leer.
+*/
+@theme {
+  --color-asfalto: #23282e;
+  --color-asfalto-2: #2d333a;
+  --color-asfalto-3: #3a4149;
+  --color-hormigon: #e8eae6;
+  --color-hormigon-2: #dde0db;
+  --color-chapa: #ffffff;
+  --color-tinta: #1b1f24;
+  --color-gris: #5d656e;
+  --color-gris-2: #8a929a;
+  --color-linea: #d3d7d1;
+  --color-patente: #1d3f9e;
+  --color-patente-2: #16337f;
+  --color-patente-claro: #e3e9f7;
+  --color-senal: #f2a516;
+  --color-senal-claro: #fdf1d8;
+  --color-ok: #2f7d4f;
+  --color-ok-claro: #e2f1e7;
+  --color-alto: #b8352c;
+  --color-alto-claro: #f8e3e1;
+
+  --font-sans: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+
+  --radius-chapa: 10px;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-hormigon);
+  color: var(--color-tinta);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.005em; }
+
+:focus-visible { outline: 2px solid var(--color-patente); outline-offset: 2px; border-radius: 6px; }
+.on-dark :focus-visible { outline-color: var(--color-senal); }
+
+/* Asfalto: textura de grano fino en el panel oscuro, sin degradés de adorno. */
+.asfalto {
+  background-color: var(--color-asfalto);
+  background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+
+/* Demarcación del patio: líneas blancas de estacionamiento pintadas sobre el hormigón. */
+.patio-floor {
+  background-color: #cfd3cd;
+  background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+.showroom-floor {
+  background-color: #f4f5f2;
+  background-image: linear-gradient(rgba(29,63,158,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(29,63,158,.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-linea); border-radius: 8px; }

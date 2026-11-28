@@ -92,6 +92,10 @@ El código fuente está en el proyecto `demo-restaurantes` (fuera de este reposi
 
 La tarjeta de Clínica odontológica tiene el mismo botón **Abrir demo de gestión**, que abre el sistema de Bahía Odontología (agenda, pacientes, odontograma, presupuestos, finanzas, mensajes, automatizaciones, inventario, laboratorio, equipo e informes). Funciona igual que la de restaurantes: build estático en `projects/studio/public/odontologia/`, solo administradores, rutas por hash, datos en localStorage (clave `rivect-bahia`) y "Restaurar" en *Recorridos* o *Ajustes → Datos*. El código está en el proyecto `Demo-dentistas`; para actualizar, ahí `npm run publish:studio`, después `npm test` y publicar a `main`. Recompilar el Studio también vacía esta carpeta.
 
+### Demo de gestión para automotoras (`/studio/automotora/`)
+
+La tarjeta de Automotora del Studio tiene el mismo botón **Abrir demo de gestión**, que abre el sistema de Costanera Autos (patio visto desde arriba, stock, consultas, bandeja, pruebas de manejo, tasaciones, taller, financiación, números del mes, automatizaciones y recorridos). Funciona igual que las otras dos: build estático en `projects/studio/public/automotora/`, solo administradores, misma CSP, rutas por hash y datos en localStorage (clave `rivect-costanera-v1`), con "Restaurar escenario inicial" en *Recorridos* o *Ajustes*. A diferencia de las otras demos, el código fuente está en este repositorio, en [`projects/automotora/`](../projects/automotora/): para actualizar, ahí `npm run publish:studio` (compila con `--mode portal` y copia el resultado), después `npm test` en la raíz y publicar a `main`.
+
 ## Portal (`/portal`)
 
 **Qué es.** La portada del portal RIVECT y su cuenta: la lista de proyectos a los que la persona tiene acceso, avisos de trabajos próximos (hoy y los siete días siguientes), un buscador con Ctrl+K (o ⌘+K), el calendario, la cuenta propia y, solo para administradores, la administración de usuarios, permisos y mensajes. Es una aplicación React (Vite + TypeScript + Tailwind, componentes al estilo shadcn/ui) que vive en `projects/portal-ui/`.
