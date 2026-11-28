@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   base: '/pulso-app/',
   plugins: [react()],
+  // public/ es el build commiteado que sirve el Worker: Vite no copia estáticos propios.
+  publicDir: false,
   resolve: {
     alias: {
       '@pulso-core': path.resolve(__dirname, '../../src'),
@@ -14,7 +16,7 @@ export default defineConfig({
   },
   server: { fs: { allow: ['..', '../../src'] } },
   build: {
-    outDir: 'dist',
+    outDir: 'public',
     emptyOutDir: true,
     // CSP de /pulso: script-src 'self' + nonce. Nada inline, nada data:.
     assetsInlineLimit: 0,
