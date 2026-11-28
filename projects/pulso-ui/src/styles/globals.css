@@ -1,0 +1,423 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Portal RIVECT · modo oscuro único. Escenario de medianoche: un solo dato iluminado por pantalla.
+  Tokens HSL para shadcn (hsl(var(--x))) y variables de marca (rgba/hex) para las clases de identidad.
+*/
+:root {
+  color-scheme: dark;
+
+  /* shadcn (HSL) */
+  --background: 203 47% 7%; /* #0a151c */
+  --foreground: 40 33% 96%; /* #f7f5ef */
+  --card: 203 43% 10%; /* #0f1d26 (surface-1) */
+  --card-foreground: 40 33% 96%;
+  --popover: 203 43% 10%; /* #0f1d26 */
+  --popover-foreground: 40 33% 96%;
+  --primary: 21 100% 59%; /* #ff762e */
+  --primary-foreground: 203 47% 7%; /* #0a151c sobre mandarín */
+  --secondary: 201 25% 18%; /* #223139 */
+  --secondary-foreground: 40 33% 96%;
+  --muted: 201 22% 14%;
+  --muted-foreground: 200 16% 66%; /* #9AADB6 */
+  --accent: 201 25% 17%;
+  --accent-foreground: 40 33% 96%;
+  --destructive: 4 70% 50%; /* #D93226 */
+  --destructive-foreground: 0 0% 100%;
+  --border: 201 22% 18%;
+  --input: 201 16% 40%;
+  --ring: 21 100% 59%;
+  --radius: 0.75rem;
+
+  /* Marca RIVECT */
+  --medianoche: #0a151c;
+  --medianoche-2: #11222c;
+  --pizarra: #405c6b;
+  --pizarra-hi: #5b7d8f;
+  --mandarin: #ff762e;
+  --mandarin-hover: #e6621b;
+  --cream: #f7f5ef;
+
+  /* Escenario y superficies */
+  --stage: #0a151c;
+  --surface-1: #0f1d26;
+  --surface-2: #11222c;
+  --hairline: rgba(247, 245, 239, 0.08);
+  --hairline-strong: rgba(247, 245, 239, 0.14);
+  --radius-card: 22px;
+  --radius-control: 12px;
+
+  /* Texto */
+  --ink: #f7f5ef;
+  --ink-2: #c4d0d7;
+  --ink-3: #8aa2b0;
+  --ink-on-accent: #0a151c;
+
+  /* Bordes y acentos */
+  --line: var(--hairline);
+  --line-strong: var(--hairline-strong);
+  --accent-soft: rgba(255, 118, 46, 0.12);
+  --accent-glow: rgba(255, 118, 46, 0.35);
+  --focus: #ff762e;
+
+  /* Proyectos (siempre con punto + nombre) y estados de trabajo */
+  --project-pulso: 186 52% 56%;
+  --project-landur: 255 80% 74%;
+  --project-studio: 340 60% 68%;
+  --project-retail: 43 80% 62%;
+  --project-general: 200 14% 62%;
+  --status-pending: 200 14% 62%;
+  --status-progress: 205 80% 62%;
+  --status-done: 152 55% 50%;
+  --status-blocked: 4 80% 66%;
+
+  /* Sombras: las tarjetas no llevan sombra; la forma separa. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-hover: 0 8px 24px -16px rgba(0, 0, 0, 0.6);
+
+  /* Curvas y duraciones */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 320ms;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--stage);
+    min-height: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply text-foreground font-sans antialiased;
+    /* Sin fondo propio: el de <html> pinta el lienzo por debajo de la capa ambiente (z-index -1). */
+    background: transparent;
+    min-height: 100vh;
+    margin: 0;
+    overflow-x: hidden;
+    font-size: 15px;
+    line-height: 1.47;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    @apply font-semibold tracking-[-0.02em];
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  h2 {
+    @apply font-semibold;
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  h3 {
+    @apply font-semibold;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  @media (min-width: 768px) {
+    h1 {
+      font-size: 28px;
+      line-height: 36px;
+    }
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  /* Foco de teclado: 2px mandarín, offset 3px. Nunca outline: none. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  ::selection {
+    background: rgba(255, 118, 46, 0.35);
+    color: var(--cream);
+  }
+}
+
+/* ==========================================================================
+   Keyframes (desplazamientos máximos de 8 px, duración ≤ 320 ms)
+   ========================================================================== */
+@keyframes topSlide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes titleUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes groupEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes userIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==========================================================================
+   Escenario (capa fija detrás de todo): un único resplandor mandarín, estático.
+   ========================================================================== */
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--stage);
+}
+
+.ambient-glow {
+  position: absolute;
+  top: -300px;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 118, 46, 0.1) 0%, transparent 70%);
+}
+
+/* ==========================================================================
+   Componentes de identidad
+   ========================================================================== */
+@layer components {
+  /* Barra superior de vidrio (única capa con blur de encabezado por vista). */
+  .glass {
+    background: rgba(10, 21, 28, 0.72);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Vidrio flotante: menús, popovers y superficies sobre el contenido. */
+  .material,
+  .glass-panel {
+    background: rgba(15, 29, 38, 0.78);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Tarjeta: superficie plana con filete, sin sombra. */
+  .surface,
+  .card-surface,
+  .interactive-card {
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
+  }
+
+  /* Tarjeta interactiva: misma forma, con transición de resorte. El hover lo pone Card con motion. */
+  .interactive-card {
+    position: relative;
+    transition:
+      transform 320ms var(--ease-spring),
+      border-color 250ms ease;
+  }
+
+  /* Etiqueta mono de sección */
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff9a63;
+  }
+
+  /* Resplandor que sigue el cursor: máximo 8 % de mandarín (variables --mx / --my fijadas por useSpotlight). */
+  .spotlight-glow {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 250ms ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 118, 46, 0.08), transparent 70%);
+  }
+}
+
+/* Hover real: solo con puntero fino (touch y (hover:none) no muestran el resplandor). */
+@media (hover: hover) and (pointer: fine) {
+  .interactive-card:hover .spotlight-glow,
+  .interactive-card:focus-visible .spotlight-glow {
+    opacity: 1;
+  }
+}
+
+/* Utilidades de entrada. Retraso con --d (por defecto 0s). */
+@layer utilities {
+  .animate-top-slide {
+    animation-name: topSlide;
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-spring);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-card-in {
+    animation-name: cardIn;
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-spring);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-title-up {
+    animation-name: titleUp;
+    animation-duration: 320ms;
+    animation-timing-function: var(--ease-spring);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-group-in {
+    animation-name: groupEnter;
+    animation-duration: 300ms;
+    animation-timing-function: var(--ease-spring);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-panel-in {
+    animation-name: panelIn;
+    animation-duration: 240ms;
+    animation-timing-function: var(--ease-soft);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-user-in {
+    animation-name: userIn;
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-spring);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-msg-in {
+    animation-name: msgIn;
+    animation-duration: 220ms;
+    animation-timing-function: var(--ease-out);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .animate-fade-in {
+    animation-name: fadeIn;
+    animation-duration: 250ms;
+    animation-timing-function: var(--ease-out);
+    animation-delay: var(--d, 0s);
+    animation-fill-mode: backwards;
+  }
+
+  .text-eyebrow {
+    @apply font-mono font-medium uppercase;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Movimiento reducido: sin desplazamiento, resorte ni transición; queda el estado final visible al instante. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  .interactive-card:hover,
+  .interactive-card:focus-visible,
+  .interactive-card:active {
+    transform: none !important;
+  }
+
+  .spotlight-glow {
+    display: none !important;
+  }
+}
+
+/* Barras de desplazamiento discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
