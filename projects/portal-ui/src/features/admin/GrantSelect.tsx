@@ -20,7 +20,7 @@ export function GrantSelect({ id, label, value, onChange, disabled }: GrantSelec
       onValueChange={(next) => onChange(next === NONE ? '' : (next as GrantFormValue))}
       disabled={disabled}
     >
-      <SelectTrigger id={id} aria-label={label} data-testid={id}>
+      <SelectTrigger id={id} aria-label={label} data-testid={id} className="h-11 w-full md:h-9">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

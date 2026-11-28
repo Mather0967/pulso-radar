@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { toast } from 'sonner';
-import { MoreHorizontal, Users } from 'lucide-react';
+import { MoreHorizontal, Search, Users } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { riseIn } from '@/lib/motion';
 import { InviteDialog } from './InviteDialog';
 import {
   ACCESS_LABELS,
@@ -23,7 +25,7 @@ import {
   usersCountLabel,
 } from './helpers';
 import { messageOf, type LoadStatus } from './useUsers';
-import { AVATAR_STYLE, staggerStyle } from './styles';
+import { AVATAR_ADMIN_STYLE, AVATAR_STYLE } from './styles';
 
 import type { SaveUserPatch } from './adminApi';
 import type { AdminUser } from './types';
@@ -42,6 +44,9 @@ interface UsersTabProps {
 const ROLE_LABELS: Record<AdminUser['role'], string> = { member: 'Miembro', admin: 'Administrador' };
 const PROJECTS: ProjectKey[] = ['pulso', 'landur'];
 
+/** Fila de tabla animable: misma base que TableRow, con entrada de resorte. */
+const MotionTableRow = motion.create(TableRow);
+
 /**
  * Usuarios: búsqueda, rol, estado, acceso por proyecto y acciones.
  * - Menos de 768 px: una Card por usuario, acciones en el menú ⋯.
@@ -57,6 +62,7 @@ export function UsersTab({ users, status, error, onRetry, selfId, onUpdateUser, 
   const [deactivating, setDeactivating] = useState<AdminUser | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const reduced = useReducedMotion() ?? false;
 
   const shown = useMemo(() => filterUsers(users, search), [users, search]);
   const activeAdmins = users.filter((u) => u.role === 'admin' && u.active).length;
@@ -134,17 +140,20 @@ export function UsersTab({ users, status, error, onRetry, selfId, onUpdateUser, 
     <div className="flex flex-col gap-4" data-testid="users-tab">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
-          <Input
-            type="search"
-            aria-label="Buscar usuarios"
-            placeholder="Nombre o correo"
-            autoComplete="off"
-            spellCheck={false}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            data-testid="user-search"
-            className="md:max-w-xs"
-          />
+          <div className="relative w-full md:max-w-xs">
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#8AA2B0]" aria-hidden="true" />
+            <Input
+              type="search"
+              aria-label="Buscar usuarios"
+              placeholder="Nombre o correo"
+              autoComplete="off"
+              spellCheck={false}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              data-testid="user-search"
+              className="h-11 rounded-full pl-10 md:h-9"
+            />
+          </div>
           <span className="text-[13px] text-muted-foreground tabular-nums" aria-live="polite" data-testid="user-count">
             {status === 'ready' ? usersCountLabel(shown.length, users.length) : ''}
           </span>
@@ -170,13 +179,13 @@ export function UsersTab({ users, status, error, onRetry, selfId, onUpdateUser, 
         <>
           <ul className="flex flex-col gap-3 md:hidden" data-testid="users-cards">
             {shown.map((user, i) => (
-              <li key={user.id} className="animate-user-in" style={staggerStyle(i)}>
+              <motion.li key={user.id} {...riseIn(i, reduced)}>
                 <UserCard {...rowProps(user, i)} />
-              </li>
+              </motion.li>
             ))}
           </ul>
 
-          <div className="hidden md:block" data-testid="users-table">
+          <div className="surface hidden overflow-hidden md:block" data-testid="users-table">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -201,7 +210,7 @@ export function UsersTab({ users, status, error, onRetry, selfId, onUpdateUser, 
       )}
 
       <Dialog open={deactivating !== null} onOpenChange={(open) => !open && setDeactivating(null)}>
-        <DialogContent data-testid="deactivate-dialog" className="glass-panel">
+        <DialogContent data-testid="deactivate-dialog" className="material">
           <DialogHeader>
             <DialogTitle>¿Desactivar a {deactivating?.name}?</DialogTitle>
             <DialogDescription>
@@ -243,17 +252,21 @@ interface RowProps {
 function Identity({ user, isSelf }: { user: AdminUser; isSelf: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Avatar className="size-8 shrink-0" aria-hidden="true">
-        <AvatarFallback className="text-xs font-semibold" style={AVATAR_STYLE}>
+      <Avatar className="size-9 shrink-0" aria-hidden="true">
+        <AvatarFallback className="text-xs font-semibold" style={user.role === 'admin' ? AVATAR_ADMIN_STYLE : AVATAR_STYLE}>
           {initials(user.name)}
         </AvatarFallback>
       </Avatar>
       <div className="flex min-w-0 flex-col">
-        <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <span className="truncate">{user.name}</span>
-          {isSelf ? <Badge variant="outline">Vos</Badge> : null}
+        <span className="flex min-w-0 items-center gap-2 text-[15px] font-semibold text-foreground">
+          <span className="min-w-0 truncate">{user.name}</span>
+          {isSelf ? (
+            <Badge variant="outline" className="shrink-0">
+              Vos
+            </Badge>
+          ) : null}
         </span>
-        <span className="truncate font-mono text-xs text-muted-foreground">{user.email}</span>
+        <span className="truncate font-mono text-caption text-[#8AA2B0]">{user.email}</span>
       </div>
     </div>
   );
@@ -325,7 +338,7 @@ function ToggleButton({ user, busy, onToggle, className }: { user: AdminUser; bu
 function UserCard(props: RowProps) {
   const { user, busy, isSelf, onToggle, onGrants } = props;
   return (
-    <Card data-testid="user-row" data-user-id={user.id} aria-busy={busy || undefined} className={`card-surface flex flex-col gap-4 p-4 transition-transform duration-150 md:hover:-translate-y-0.5 ${user.active ? '' : 'opacity-80'}`}>
+    <Card data-testid="user-row" data-user-id={user.id} aria-busy={busy || undefined} className={`flex flex-col gap-4 p-5 ${user.active ? '' : 'opacity-80'}`}>
       <div className="flex items-start justify-between gap-3">
         <Identity user={user} isSelf={isSelf} />
         <DropdownMenu>
@@ -334,7 +347,7 @@ function UserCard(props: RowProps) {
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="material">
             <DropdownMenuItem onSelect={onToggle} className={user.active ? 'text-destructive focus:text-destructive' : ''}>
               {user.active ? 'Desactivar' : 'Activar'}
             </DropdownMenuItem>
@@ -357,13 +370,14 @@ function UserCard(props: RowProps) {
 
 function UserTableRow(props: RowProps) {
   const { user, busy, isSelf, onGrants } = props;
+  const reduced = useReducedMotion() ?? false;
   return (
-    <TableRow
+    <MotionTableRow
+      {...riseIn(props.index, reduced)}
       data-testid="user-row"
       data-user-id={user.id}
       aria-busy={busy || undefined}
-      className={`animate-user-in h-16 transition-transform duration-150 hover:-translate-y-0.5 ${user.active ? '' : 'opacity-80'} ${busy ? 'opacity-60' : ''}`}
-      style={staggerStyle(props.index)}
+      className={`h-16 ${user.active ? '' : 'opacity-80'} ${busy ? 'opacity-60' : ''}`}
     >
       <TableCell>
         <Identity user={user} isSelf={isSelf} />
@@ -387,6 +401,6 @@ function UserTableRow(props: RowProps) {
           </Button>
         </div>
       </TableCell>
-    </TableRow>
+    </MotionTableRow>
   );
 }

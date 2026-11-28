@@ -104,7 +104,7 @@ export function InviteDialog({ open, onOpenChange }: InviteDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-testid="invite-dialog" className="glass-panel sm:max-w-md">
+      <DialogContent data-testid="invite-dialog" className="material sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Invitar usuario</DialogTitle>
           <DialogDescription>
@@ -116,7 +116,13 @@ export function InviteDialog({ open, onOpenChange }: InviteDialogProps) {
           <div className="flex flex-col gap-4" data-testid="invite-result">
             <div className="flex flex-col gap-2">
               <Label htmlFor="invite-url">Enlace de activación</Label>
-              <Input id="invite-url" ref={urlRef} readOnly value={result.url} className="font-mono text-xs" />
+              <Input
+                id="invite-url"
+                ref={urlRef}
+                readOnly
+                value={result.url}
+                className="h-11 rounded-control bg-surface-2 font-mono text-xs md:h-9"
+              />
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" variant="secondary" onClick={copyLink} data-testid="invite-copy">
@@ -152,6 +158,7 @@ export function InviteDialog({ open, onOpenChange }: InviteDialogProps) {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="nombre@empresa.com"
+                className="h-11 md:h-9"
                 value={email}
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? 'invite-email-error' : undefined}
@@ -167,7 +174,7 @@ export function InviteDialog({ open, onOpenChange }: InviteDialogProps) {
             <div className="flex flex-col gap-2">
               <Label htmlFor="invite-role">Rol</Label>
               <Select value={role} onValueChange={(v) => setRole(v as 'member' | 'admin')}>
-                <SelectTrigger id="invite-role" data-testid="invite-role">
+                <SelectTrigger id="invite-role" data-testid="invite-role" className="h-11 w-full md:h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -202,7 +209,7 @@ export function InviteDialog({ open, onOpenChange }: InviteDialogProps) {
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={pending} data-testid="invite-submit">
+              <Button type="submit" disabled={pending} data-testid="invite-submit" className="h-11 md:h-9">
                 {pending ? 'Creando…' : 'Crear invitación'}
               </Button>
             </DialogFooter>

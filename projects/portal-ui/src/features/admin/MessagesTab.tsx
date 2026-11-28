@@ -90,15 +90,15 @@ export function MessagesTab({ messages, admins, unread, status, error, onRetry, 
     <div className="grid gap-8 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]" data-testid="messages-tab">
       <form
         data-testid="message-compose"
-        className="glass-panel flex flex-col gap-4 self-start p-5"
+        className="surface flex flex-col gap-4 self-start p-5 md:p-6"
         onSubmit={submit}
         noValidate
       >
-        <h2 className="text-base font-semibold text-foreground">Nuevo mensaje</h2>
+        <h2 className="text-headline text-foreground">Nuevo mensaje</h2>
         <div className="flex flex-col gap-2">
           <Label htmlFor="message-to">Para</Label>
           <Select value={to} onValueChange={setTo}>
-            <SelectTrigger id="message-to" data-testid="message-to">
+            <SelectTrigger id="message-to" data-testid="message-to" className="h-11 w-full md:h-9">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -134,7 +134,7 @@ export function MessagesTab({ messages, admins, unread, status, error, onRetry, 
             <span id="message-counter" className="text-[13px] text-muted-foreground tabular-nums">
               {messageCounterText(body.length)}
             </span>
-            <Button type="submit" disabled={sending} data-testid="message-send">
+            <Button type="submit" disabled={sending} data-testid="message-send" className="h-11 md:h-9">
               {sending ? 'Enviando…' : 'Enviar'}
             </Button>
           </div>
@@ -149,7 +149,7 @@ export function MessagesTab({ messages, admins, unread, status, error, onRetry, 
       <section aria-labelledby="inbox-title" className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h2 id="inbox-title" className="text-base font-semibold text-foreground">
+            <h2 id="inbox-title" className="text-headline text-foreground">
               Bandeja
             </h2>
             <span className="text-[13px] text-muted-foreground tabular-nums">
@@ -177,7 +177,7 @@ export function MessagesTab({ messages, admins, unread, status, error, onRetry, 
         ) : messages.length === 0 ? (
           <EmptyState icon={<MessageSquare />} title="Todavía no hay mensajes." description="Escribí el primero." />
         ) : (
-          <ol data-testid="messages-list" className="flex flex-col divide-y divide-border rounded-lg border border-border">
+          <ol data-testid="messages-list" className="surface flex flex-col divide-y divide-hairline overflow-hidden">
             {messages.map((m, i) => (
               <MessageItem key={m.id} message={m} index={i} onMarkRead={markOne} />
             ))}
@@ -205,6 +205,7 @@ function MessageItem({ message, index, onMarkRead }: { message: AdminMessage; in
       </Avatar>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
+          {!message.read ? <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-primary" /> : null}
           <strong className="font-semibold text-foreground">{sender}</strong>
           <span>{recipientLabel(message)}</span>
           <time dateTime={new Date(message.createdAt).toISOString()} title={new Date(message.createdAt).toLocaleString('es')} className="font-mono text-xs">
