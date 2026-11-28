@@ -6,6 +6,8 @@
 
 **Architecture:** Primero se reemplaza la capa de sistema (tokens CSS, Tailwind, tipografía, presets de movimiento y primitivas `components/ui/*`); después cada feature adopta ese sistema sin cambiar comportamiento ni `data-testid`. El movimiento vive en un solo módulo (`src/lib/motion.ts`) consumido con `motion/react`, con `MotionConfig reducedMotion="user"` en la raíz.
 
+**Mapa de código:** codegraph 1.6.4 (índice local `.codegraph/`, fuera de git). `Card` es el único consumidor de `useSpotlight`; `interactive` solo lo usa `ProjectCard`; `glass-panel` aparece en 13 archivos y `card-surface` en 4.
+
 **Tech Stack:** React 18, Vite 5, Tailwind 3 + shadcn/Radix, `motion` (nuevo), `@fontsource-variable/geist` (nuevo), Vitest, Playwright (QA manual `scripts/qa-portal-ui.cjs`).
 
 **Spec:** Este documento + decisiones confirmadas por el usuario (28-11-2026): todo el portal · oscuro refinado · movimiento sutil y físico · tipografía puede cambiar · Motion permitido · regenerar `public/` con `build:portal`. Referencias: Refero «Apple iPhone 18 Pro — Midnight hardware gallery» y «Linear — midnight precision instrument» (styles.refero.design). Dirección fijada por el usuario: *«que se vea de manera de una página carísima como la de iPhone … sin perder lo que es la marca ni los colores»*.
@@ -110,7 +112,7 @@ describe('motion', () => {
 - [ ] **Step 2:** Input, Textarea y Select trigger: fondo `surface-1`, filete, radio 12 px; foco con filete mandarina más anillo de 2 px.
 - [ ] **Step 3:** Tabs: lista sin borde inferior, triggers en píldora y un indicador `layoutId` con `SPRING`. Toggle-group: lo mismo, en modo segmentado.
 - [ ] **Step 4:** Dialog, Sheet, Popover, Dropdown y Command adoptan `.material`; entrada `scale .96→1 + fade` de 200 ms (las clases `animate-in` de tailwindcss-animate se conservan, solo cambian sus valores).
-- [ ] **Step 5:** Card = `.surface` con radio 22 px. Table con filas de 52 px, filete entre filas y hover `surface-2`. Badge en píldora tenue. Skeleton con shimmer lento (no se agrega otro loop). EmptyState centrado con ícono en círculo de filete.
+- [ ] **Step 5:** Card = `.surface` con radio 22 px. Se mantiene la prop `interactive` (la usa `ProjectCard`): deja de pintar `interactive-card`/`card-glare` y pasa a hover con `y:-2` y `SPRING` solo con puntero fino, más `spotlight-glow` al 8 % vía `useSpotlight` (misma API). Table con filas de 52 px, filete entre filas y hover `surface-2`. Badge en píldora tenue. Skeleton con shimmer lento (no se agrega otro loop). EmptyState centrado con ícono en círculo de filete.
 - [ ] **Step 6:** Verificar: `npm run build && npm test`. Esperado: verde. Revisar con teclado que el foco de las tabs sea visible por encima del indicador (Review Focus 3): en el DOM, el indicador va con `z-0` y el texto del trigger con `relative z-10`.
 - [ ] **Step 7:** Commit `feat(portal): primitivas UI en el sistema premium`.
 
@@ -134,7 +136,7 @@ describe('motion', () => {
 
 - [ ] **Step 1:** Encabezado: `.eyebrow` «Solo administradores», `text-display` «Administración del portal» y descripción `text-body` en `#8AA2B0`. El botón de invitar, que hoy vive en UsersTab, no se mueve.
 - [ ] **Step 2:** `Stat` se convierte en feature metric: tarjeta `.surface` con radio 22 px y padding 20 px, etiqueta `text-caption` y valor `CountUp` en 40 px/600 mono tabular. «Sin leer» > 0 pinta su valor en mandarina. Se mantiene `data-testid="admin-stats"` y el texto `–` mientras carga (CountUp no se monta sin dato).
-- [ ] **Step 3:** UsersTab: la tabla va dentro de una `.surface` y las filas entran con `riseIn(i)`. La celda de nombre y correo usa `min-w-0 truncate` (Review Focus 4). Los menús de acción usan Dropdown `.material`.
+- [ ] **Step 3:** UsersTab tiene dos vistas: tarjetas `UserCard` en móvil (`data-testid="users-cards"`, `md:hidden`) y tabla en escritorio (`users-table`). Ambas adoptan el sistema y la `UserCard` pierde la clase `card-surface` redundante. La tabla va dentro de una `.surface` y las filas entran con `riseIn(i)`. La celda de nombre y correo usa `min-w-0 truncate` (Review Focus 4). Los menús de acción usan Dropdown `.material`.
 - [ ] **Step 4:** GrantsTab, MessagesTab e InviteDialog: formularios en `.surface`, mensajes como lista con filete y punto mandarina de no leído. Se mantienen todos los `data-testid` listados en el comentario de `AdminPage.tsx`.
 - [ ] **Step 5:** Verificar: `npm run build && npm test` (incluye `helpers.test.ts`). Commit `feat(portal): administración premium`.
 
@@ -143,7 +145,7 @@ describe('motion', () => {
 **Files:** Modify `projects/portal-ui/src/features/home/{HomePage,ProjectCard,NoticesCard}.tsx`, `projects/portal-ui/src/lib/useSpotlight.ts` (sin cambios de API)
 
 - [ ] **Step 1:** HomePage con encabezado display (saludo) y grilla de proyectos con gap de 16 px.
-- [ ] **Step 2:** ProjectCard: se quitan `interactive-card`, `card-glare` y el borde cónico. Queda `.surface` y, con puntero fino, hover `y:-2` con `SPRING` y un `spotlight-glow` al 8 %. El punto de color del proyecto se mantiene. Botón «Abrir» primario en píldora.
+- [ ] **Step 2:** ProjectCard sigue usando `<Card interactive>`: el efecto nuevo lo da Task 3, así que acá solo se ajustan contenido y jerarquía. El punto de color del proyecto se mantiene. Botón «Abrir» primario en píldora.
 - [ ] **Step 3:** NoticesCard: lista con filete y fecha/hora en mono tabular.
 - [ ] **Step 4:** Verificar build y tests (`useSpotlight.test.ts`). Commit `feat(portal): inicio premium`.
 
@@ -160,7 +162,7 @@ describe('motion', () => {
 
 **Files:** Modify `projects/portal-ui/src/features/account/{AccountPage,PasswordForm,SessionsCard}.tsx`, `projects/portal-ui/src/features/search/CommandPalette.tsx`, `projects/portal-ui/src/styles/globals.css`, `projects/portal-ui/src/app/router.tsx` (skeleton de carga)
 
-- [ ] **Step 1:** Cuenta con estructura de ajustes tipo Apple: grupos `.surface` con filas de 52 px y etiqueta y valor alineados. SessionsCard marca la sesión actual con una badge mandarina tenue.
+- [ ] **Step 1:** AccountPage usa tres `<Card className="glass-panel animate-panel-in …">`: reemplazar por `<Card>` con `riseIn`. Cuenta con estructura de ajustes tipo Apple: grupos `.surface` con filas de 52 px y etiqueta y valor alineados. SessionsCard marca la sesión actual con una badge mandarina tenue.
 - [ ] **Step 2:** CommandPalette `.material` de 640 px, input de 52 px y fila seleccionada con píldora `surface-2`.
 - [ ] **Step 3:** En `globals.css`, borrar alias y restos: `.card-surface`, `.glass-panel`, `.interactive-card`, `.btn-shine`, `.card-glare`, `.title-underline` y keyframes `orbFloat`, `gridBreath`, `borderSpin`, `titleUp`, `underlineDraw`, si `grep -r` no encuentra usos. Antes, migrar los usos que queden.
 - [ ] **Step 4:** Verificar: `grep -rnE "card-surface|glass-panel|interactive-card|btn-shine|card-glare" src` sin resultados, y `npm run build && npm test` en verde. Commit `refactor(portal): limpieza del sistema anterior`.
