@@ -4,7 +4,7 @@ Demo comercial para visitas presenciales. Elegís un rubro y la app recorre sola
 muestra el problema, abre las áreas, ejecuta las automatizaciones con datos de ejemplo, muestra las
 interfaces (WhatsApp, CRM, agenda, tienda) y termina en un antes/después y un resumen guardable.
 
-Rubros incluidos: **Ferretería**, **Clínica odontológica**, **Restaurante** (~4 min cada uno a ritmo normal).
+Rubros incluidos: **Ferretería**, **Clínica odontológica**, **Restaurante** y **Automotora** (~4 min cada uno a ritmo normal).
 
 ## Usar en una visita
 
@@ -23,6 +23,10 @@ Rubros incluidos: **Ferretería**, **Clínica odontológica**, **Restaurante** (
 ## Demo de restaurantes
 
 En modo portal, la tarjeta de Restaurante suma el botón "Abrir demo de gestión" hacia `/studio/restaurantes/` (ver `namecheap/README.md`). Esa carpeta es un build externo copiado dentro de `public/`; `npm run build:portal` no la toca (solo reemplaza `index.html` y `assets/`).
+
+## Demo de automotoras
+
+La tarjeta de Automotora suma el mismo botón hacia `/studio/automotora/`. Su código está en `projects/automotora/` (no es un build externo): `npm run publish:studio` ahí copia el resultado a `public/automotora/`.
 
 ## Credibilidad
 
