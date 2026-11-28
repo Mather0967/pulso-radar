@@ -51,7 +51,7 @@ test('todos los usuarios del proyecto pueden consultar IA sin dar escritura a vi
 
 test('/pulso sirve la app React compilada con respaldo y el puente de sesión', async()=>{
  const source=await readFile('namecheap/server/main.mjs','utf8');
- assert.match(source,/projects\/pulso-ui\/public\/index\.html/);
+ assert.match(source,/pulsoUiDir=path\.join\(root,'projects\/pulso-ui\/public'\)/);assert.match(source,/path\.join\(pulsoUiDir,'index\.html'\)/);
  assert.match(source,/src\/index\.html/);
  assert.match(source,/<script src="\/auth\/pulso-session\.js"><\/script>/);
  assert.match(source,/startsWith\('\/pulso-app\/assets\/'\)/);

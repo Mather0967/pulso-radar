@@ -39,6 +39,7 @@ const retail=createProjectSite({dir:path.join(root,'projects/rivect-retail/publi
 const calendar=createCalendar({dataDir,listUsers:()=>store.transact(db=>db.users.filter(x=>x.active).map(publicUser))});
 const notices=createNotices({calendar,store,unreadCount});
 // El portal nuevo (React) se sirve desde su carpeta compilada; cualquier usuario activo entra.
+const pulsoUiDir=path.join(root,'projects/pulso-ui/public');
 const portalApp=createProjectSite({dir:path.join(root,'projects/portal-ui/public'),access:u=>!!u&&u.active===true,mount:'/portal'});
 async function route(req,ip){
  const url=new URL(req.url),p=url.pathname,method=req.method;
@@ -111,7 +112,7 @@ async function route(req,ip){
  const access=projectAccess(u);if(!access)return json({error:'No tenés permiso para este proyecto.'},403);
  if(!projectMethodAllowed(access,p,method))return json({error:'Tu acceso a Pulso es de sólo lectura.'},403);
  if(p==='/pulso'&&method==='GET'){
-  let page;try{page=await readFile(path.join(root,'projects/pulso-ui/public/index.html'),'utf8')}catch{page=await readFile(path.join(root,'src/index.html'),'utf8')}
+  let page;try{page=await readFile(path.join(pulsoUiDir,'index.html'),'utf8')}catch{page=await readFile(path.join(root,'src/index.html'),'utf8')}
   page=page.replace('<head>','<head><script src="/auth/pulso-session.js"></script>');
   return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'self'; script-src 'self' 'nonce-${u.csrf}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`}})
  }
@@ -121,7 +122,7 @@ async function route(req,ip){
   const name=p.slice('/pulso-app/assets/'.length),ext=path.extname(name);
   const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.woff':'font/woff','.svg':'image/svg+xml','.png':'image/png'};
   if(!/^[A-Za-z0-9._-]+$/.test(name)||name.includes('..')||!types[ext])return json({error:'Ruta no encontrada.'},404);
-  let body;try{body=await readFile(path.join(root,'projects/pulso-ui/public/assets',name))}catch{return json({error:'Ruta no encontrada.'},404)}
+  let body;try{body=await readFile(path.join(pulsoUiDir,'assets',name))}catch{return json({error:'Ruta no encontrada.'},404)}
   return new Response(body,{headers:{'Content-Type':types[ext],'Cache-Control':'private, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
  }
  // Only explicit Worker assets and routes are served; source, configuration and data never become static files.
