@@ -175,7 +175,12 @@ export function MessagesTab({ messages, admins, unread, status, error, onRetry, 
             </Button>
           </div>
         ) : messages.length === 0 ? (
-          <EmptyState icon={<MessageSquare />} title="Todavía no hay mensajes." description="Escribí el primero." />
+          <EmptyState
+            icon={<MessageSquare />}
+            title="Todavía no hay mensajes."
+            description="Escribí el primero."
+            className="text-[#8AA2B0]"
+          />
         ) : (
           <ol data-testid="messages-list" className="surface flex flex-col divide-y divide-hairline overflow-hidden">
             {messages.map((m, i) => (

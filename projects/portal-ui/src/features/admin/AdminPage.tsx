@@ -167,7 +167,7 @@ function Stat({ index, label, value, accent = false }: { index: number; label: s
   return (
     <motion.div {...riseIn(index, reduced)} className="surface flex flex-col gap-2 p-5">
       <dt className="text-caption uppercase tracking-[0.06em] text-[#8AA2B0]">{label}</dt>
-      <dd className={`font-mono text-[40px] font-semibold leading-none tabular-nums ${lit ? 'text-primary' : 'text-foreground'}`}>
+      <dd className={`text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${lit ? 'text-primary' : 'text-foreground'}`}>
         {value === null ? '–' : <CountUp value={value} />}
       </dd>
     </motion.div>
