@@ -1,3 +1,4 @@
+import { TasksPanel } from '@/features/workspace/TasksPanel'
 import { useMemo } from 'react'
 import { usePulso } from '@/data/store'
 import { useAccess } from '@/lib/access'
@@ -70,6 +71,9 @@ export default function CommandView() {
           </Button>
         </section>
       </div>
+      <section className="surface rounded-card p-5" aria-label="Tareas">
+        <TasksPanel />
+      </section>
     </div>
   )
 }

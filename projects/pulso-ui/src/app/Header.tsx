@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Menu } from 'lucide-react'
 import { ProgressiveBlur } from '@/components/motion-primitives/progressive-blur'
 import { SyncIndicator } from '@/components/SyncIndicator'
 import { Button } from '@/components/ui/button'
+import { ThemeSwitch } from '@/components/unlumen/theme-switch'
 import { useAccess } from '@/lib/access'
 import { cn } from '@/lib/utils'
-import { currentTheme, toggleTheme, type Theme } from './theme'
 import type { View } from './routes'
 import { VIEW_META, emitShellAction } from './views'
 
@@ -13,29 +12,17 @@ const SCROLL_THRESHOLD = 8
 
 type HeaderProps = {
   view: View
-  onOpenMenu: () => void
 }
 
-export function Header({ view, onOpenMenu }: HeaderProps) {
+export function Header({ view }: HeaderProps) {
   const { canEdit } = useAccess()
   const crumb = VIEW_META[view].crumb
   const scrolled = useScrolled()
-  // El valor real vive en <html data-theme>; el estado solo refresca el rótulo del botón.
-  const [theme, setTheme] = useState<Theme>(() => currentTheme())
-  const isDark = theme === 'dark'
 
   return (
     <div className="sticky top-0 z-30">
       <header className="glass flex h-[52px] items-center justify-between gap-3 px-4 md:px-8">
         <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label="Abrir navegación"
-            className="inline-flex size-11 items-center justify-center rounded-control text-ink-2 hover:bg-surface-2 hover:text-ink md:hidden"
-          >
-            <Menu className="size-5" aria-hidden="true" />
-          </button>
           <div className="flex min-w-0 items-center gap-2 text-body">
             <span id="breadcrumb" className="truncate font-medium text-ink">
               {crumb}
@@ -55,16 +42,7 @@ export function Header({ view, onOpenMenu }: HeaderProps) {
           >
             Configurar IA
           </span>
-          <button
-            type="button"
-            id="theme-toggle"
-            onClick={() => setTheme(toggleTheme())}
-            aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-            className="inline-flex h-11 items-center gap-2 rounded-control px-2 text-caption text-ink-2 hover:bg-surface-2 hover:text-ink md:h-8"
-          >
-            <span aria-hidden="true">{isDark ? '☼' : '◐'}</span>
-            <b className="hidden font-medium sm:inline">{isDark ? 'Claro' : 'Oscuro'}</b>
-          </button>
+          <ThemeSwitch id="theme-toggle" className="size-11 md:size-9" />
           {canEdit ? (
             <Button
               id="quick-add"

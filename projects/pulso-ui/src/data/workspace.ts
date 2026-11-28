@@ -64,7 +64,7 @@ export type Action =
   | { type: 'pilot/save'; companyId: string; pilot: Pilot }
   | { type: 'lab/add'; lab: Lab }
   | { type: 'lab/remove'; id: string }
-  | { type: 'lab/rows'; labId: string; rows: LabRow[] } // reemplazo (iframe del laboratorio, importar JSON)
+  | { type: 'lab/rows'; labId: string; rows: LabRow[]; at?: string } // reemplazo (iframe, importar JSON); `at` = fecha ISO de actualización
   | { type: 'lab/row/add'; labId: string; row: LabRow }
   | { type: 'lab/row/update'; labId: string; rowId: string; patch: Partial<LabRow> } // estado y stock
   | { type: 'lab/row/remove'; labId: string; rowId: string }
@@ -267,7 +267,7 @@ export function reduce(state: Workspace, action: Action): Workspace {
       return withPortfolio(state, { labs: p.labs.filter((l) => l.id !== action.id) })
     case 'lab/rows':
       if (action.rows.length > LIMITS.labRows) return state
-      return mapLab(state, action.labId, (l) => ({ ...l, rows: action.rows }))
+      return mapLab(state, action.labId, (l) => ({ ...l, rows: action.rows, ...(action.at ? { updatedAt: action.at } : {}) }))
     case 'lab/row/add':
       return mapLab(state, action.labId, (l) =>
         l.rows.length >= LIMITS.labRows ? l : { ...l, rows: [action.row, ...l.rows] },

@@ -92,10 +92,10 @@ export function toCompany(b: Business, id: string, createdAt: string): Company {
   }
 }
 
-/** Cuenta cuántas seleccionadas todavía no están en la cartera (el reducer omite las repetidas). */
-export function countNew(selected: Business[], companies: Company[]): number {
+/** Seleccionadas que todavía no están en la cartera (el reducer también omite las repetidas). */
+export function newBusinesses(selected: Business[], companies: Company[]): Business[] {
   const known = new Set(companies.map((c) => c.sourceId).filter(Boolean))
-  return selected.filter((b) => !known.has(`osm:${businessKey(b)}`)).length
+  return selected.filter((b) => !known.has(`osm:${businessKey(b)}`))
 }
 
 /** AbortSignal con tiempo límite; jsdom antiguo puede no traer AbortSignal.timeout. */
