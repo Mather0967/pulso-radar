@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
 import { riseIn } from '@/lib/motion';
 import { useSession } from '@/lib/session';
+import { cn } from '@/lib/utils';
 import { NoticesCard } from './NoticesCard';
 import { ProjectCard, type ProjectRow } from './ProjectCard';
 import { useDelayed } from './shared';
@@ -104,12 +105,11 @@ export default function HomePage() {
             <h2 id={`group-${group.id}`} className="text-headline">{group.title}</h2>
             <p className="text-body text-[#8AA2B0]">{group.note}</p>
           </header>
-          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
+          <div className={cn('grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4', group.items.length >= 2 && 'sm:grid-cols-2')}>
             {group.items.map((project, index) => (
               <motion.div key={project.id} className="min-w-0" {...riseIn(index, reduced)}>
                 <ProjectCard
                   project={project}
-                  primary={group.id === 'operacion'}
                   compact={group.id === 'ventas'}
                 />
               </motion.div>

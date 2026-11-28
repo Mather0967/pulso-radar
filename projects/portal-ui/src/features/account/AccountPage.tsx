@@ -22,7 +22,7 @@ function SettingRow({ label, children }: { label: string; children: ReactNode })
   );
 }
 
-/** «Mi cuenta»: perfil (solo lectura), cambio de contraseña y sesiones activas. Ancho máximo 720. */
+/** «Mi cuenta»: perfil (solo lectura), cambio de contraseña y sesiones activas. Contenedor 1200; tarjetas hasta 760. */
 export default function AccountPage() {
   const { user, isAdmin } = useSession();
   const reduced = useReducedMotion() ?? false;
@@ -45,14 +45,14 @@ export default function AccountPage() {
   }, []);
 
   return (
-    <main className="mx-auto w-full min-w-0 max-w-[720px] space-y-8 px-4 py-6 md:px-6 md:py-8">
+    <main className="mx-auto w-full min-w-0 max-w-[1200px] space-y-8 px-4 py-6 md:px-6 md:py-8">
       <header className="space-y-2">
         <h1 className="text-display break-words">Mi cuenta</h1>
         <p className="text-body text-[#8AA2B0]">Tus datos, tu contraseña y los dispositivos donde iniciaste sesión.</p>
       </header>
 
       <motion.div {...riseIn(0, reduced)}>
-        <Card className="p-5 md:p-6" aria-labelledby="profile-title">
+        <Card className="max-w-[760px] p-5 md:p-6" aria-labelledby="profile-title">
           <div className="flex items-center gap-4 border-b border-hairline pb-5">
             <Avatar className="h-16 w-16">
               <AvatarFallback className="bg-[#405c6b] text-base font-bold text-[#f7f5ef]">
@@ -89,7 +89,7 @@ export default function AccountPage() {
       </motion.div>
 
       <motion.div {...riseIn(1, reduced)}>
-        <Card className="p-5 md:p-6" aria-labelledby="password-title">
+        <Card className="max-w-[760px] p-5 md:p-6" aria-labelledby="password-title">
           <h2 id="password-title" className="mb-1 text-headline">
             Cambiar contraseña
           </h2>
@@ -101,7 +101,7 @@ export default function AccountPage() {
       </motion.div>
 
       <motion.div {...riseIn(2, reduced)}>
-        <Card className="p-5 md:p-6">
+        <Card className="max-w-[760px] p-5 md:p-6">
           <SessionsCard refreshKey={sessionsVersion} />
         </Card>
       </motion.div>

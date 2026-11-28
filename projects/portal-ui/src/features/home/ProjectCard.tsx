@@ -12,8 +12,6 @@ export type ProjectRow = Project & { access?: 'viewer' | 'editor' };
 
 interface ProjectCardProps {
   project: ProjectRow;
-  /** Acción mandarina («Para trabajar») o pizarra («Para mostrar»). */
-  primary?: boolean;
   /** En celular, fila compacta (~56 px: símbolo, nombre, estado, un botón). En escritorio es tarjeta. */
   compact?: boolean;
 }
@@ -33,7 +31,7 @@ function ProjectSymbol({ id, name }: { id: string; name: string }) {
 }
 
 // La tarjeta entera es un enlace (stretched link): una sola acción visible, abre project.url.
-export function ProjectCard({ project, primary = false, compact = false }: ProjectCardProps) {
+export function ProjectCard({ project, compact = false }: ProjectCardProps) {
   const links = project.links ?? [];
   const status = (
     <>
@@ -53,11 +51,11 @@ export function ProjectCard({ project, primary = false, compact = false }: Proje
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <ProjectSymbol id={project.id} name={project.name} />
-        <div className="min-w-0 flex-1">
-          <p className={cn('break-words font-mono text-caption uppercase tracking-[0.08em] text-[#8AA2B0]', compact && 'hidden md:block')}>
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <p className={cn('truncate font-mono text-caption uppercase tracking-[0.06em] text-[#8AA2B0]', compact && 'hidden md:block')}>
             {project.eyebrow}
           </p>
-          <h3 className={cn('min-w-0 text-headline', !compact && 'mt-1')}>
+          <h3 className="min-w-0 text-headline">
             <a
               href={project.url}
               className="flex min-h-11 min-w-0 items-center rounded-sm after:absolute after:inset-0 after:rounded-card focus-visible:outline-none md:inline md:min-h-0"
@@ -66,7 +64,7 @@ export function ProjectCard({ project, primary = false, compact = false }: Proje
             </a>
           </h3>
           {compact && (
-            <p className="mt-0.5 flex items-center gap-2 text-caption text-[#8AA2B0] md:hidden">{status}</p>
+            <p className="flex items-center gap-2 text-caption text-[#8AA2B0] md:hidden">{status}</p>
           )}
         </div>
         {project.access && (
@@ -88,13 +86,13 @@ export function ProjectCard({ project, primary = false, compact = false }: Proje
         </nav>
       )}
 
-      <div className={cn('flex min-w-0 shrink-0 flex-wrap items-center justify-between gap-3', compact ? 'md:mt-auto md:pt-2' : 'mt-auto pt-2')}>
+      <div className={cn('flex min-w-0 shrink-0 flex-col gap-3', compact ? 'md:mt-auto md:pt-2' : 'mt-auto pt-2')}>
         <span className={cn('min-w-0 items-center gap-2 text-caption text-[#8AA2B0]', compact ? 'hidden md:flex' : 'flex')}>{status}</span>
         <Button
           asChild
           size="sm"
-          variant={primary ? 'default' : 'secondary'}
-          className={cn('max-w-full whitespace-normal rounded-full text-left min-h-11 md:min-h-0', compact && 'h-11 md:h-10')}
+          variant="secondary"
+          className={cn('w-full max-w-full whitespace-normal rounded-full text-center min-h-11 md:min-h-0', compact && 'h-11 md:h-10')}
         >
           <span aria-hidden="true">
             Abrir {project.name}
