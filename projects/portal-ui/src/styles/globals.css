@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
-  Portal RIVECT · modo oscuro único (design-brief-v2.md manda sobre el brief anterior).
+  Portal RIVECT · modo oscuro único. Escenario de medianoche: un solo dato iluminado por pantalla.
   Tokens HSL para shadcn (hsl(var(--x))) y variables de marca (rgba/hex) para las clases de identidad.
 */
 :root {
@@ -12,9 +12,9 @@
   /* shadcn (HSL) */
   --background: 203 47% 7%; /* #0a151c */
   --foreground: 40 33% 96%; /* #f7f5ef */
-  --card: 202 44% 12%; /* #11222c */
+  --card: 203 43% 10%; /* #0f1d26 (surface-1) */
   --card-foreground: 40 33% 96%;
-  --popover: 202 44% 12%;
+  --popover: 203 43% 10%; /* #0f1d26 */
   --popover-foreground: 40 33% 96%;
   --primary: 21 100% 59%; /* #ff762e */
   --primary-foreground: 203 47% 7%; /* #0a151c sobre mandarín */
@@ -29,17 +29,25 @@
   --border: 201 22% 18%;
   --input: 201 16% 40%;
   --ring: 21 100% 59%;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
   /* Marca RIVECT */
   --medianoche: #0a151c;
   --medianoche-2: #11222c;
-  --surface-2: #172d39;
   --pizarra: #405c6b;
   --pizarra-hi: #5b7d8f;
   --mandarin: #ff762e;
   --mandarin-hover: #e6621b;
   --cream: #f7f5ef;
+
+  /* Escenario y superficies */
+  --stage: #0a151c;
+  --surface-1: #0f1d26;
+  --surface-2: #11222c;
+  --hairline: rgba(247, 245, 239, 0.08);
+  --hairline-strong: rgba(247, 245, 239, 0.14);
+  --radius-card: 22px;
+  --radius-control: 12px;
 
   /* Texto */
   --ink: #f7f5ef;
@@ -48,8 +56,8 @@
   --ink-on-accent: #0a151c;
 
   /* Bordes y acentos */
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.14);
+  --line: var(--hairline);
+  --line-strong: var(--hairline-strong);
   --accent-soft: rgba(255, 118, 46, 0.12);
   --accent-glow: rgba(255, 118, 46, 0.35);
   --focus: #ff762e;
@@ -65,10 +73,10 @@
   --status-done: 152 55% 50%;
   --status-blocked: 4 80% 66%;
 
-  /* Sombras */
+  /* Sombras: las tarjetas no llevan sombra; la forma separa. */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-card: 0 14px 34px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-hover: 0 26px 50px -16px rgba(0, 0, 0, 0.75), 0 12px 32px -12px rgba(255, 118, 46, 0.22);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-hover: 0 8px 24px -16px rgba(0, 0, 0, 0.6);
 
   /* Curvas y duraciones */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -76,7 +84,7 @@
   --ease-soft: cubic-bezier(0.25, 0.8, 0.25, 1);
   --dur-fast: 150ms;
   --dur-base: 250ms;
-  --dur-slow: 400ms;
+  --dur-slow: 320ms;
 }
 
 @layer base {
@@ -86,21 +94,21 @@
   }
 
   html {
-    background: #0a151c;
+    background: var(--stage);
     min-height: 100%;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
     @apply text-foreground font-sans antialiased;
-    /* Sin fondo propio: el de <html> pinta el lienzo por debajo de la capa ambiente (z-index -1).
-       Con fondo en los dos, el del body se dibujaba encima y tapaba los orbes. */
+    /* Sin fondo propio: el de <html> pinta el lienzo por debajo de la capa ambiente (z-index -1). */
     background: transparent;
     min-height: 100vh;
     margin: 0;
     overflow-x: hidden;
-    font-size: 14px;
-    line-height: 22px;
+    font-size: 15px;
+    line-height: 1.47;
+    letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -156,46 +164,25 @@
 }
 
 /* ==========================================================================
-   Keyframes
+   Keyframes (desplazamientos máximos de 8 px, duración ≤ 320 ms)
    ========================================================================== */
-@keyframes orbFloat {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-36px, 52px) scale(1.07); }
-  100% { transform: translate(30px, -40px) scale(0.95); }
-}
-
-@keyframes gridBreath {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 1; }
-}
-
-@keyframes borderSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 @keyframes topSlide {
-  from { opacity: 0; transform: translateY(-12px); }
+  from { opacity: 0; transform: translateY(-8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes titleUp {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes underlineDraw {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 @keyframes groupEnter {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes cardIn {
-  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  from { opacity: 0; transform: translateY(8px) scale(0.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -220,7 +207,7 @@
 }
 
 /* ==========================================================================
-   Fondo ambiental (capa fija detrás de todo)
+   Escenario (capa fija detrás de todo): un único resplandor mandarín, estático.
    ========================================================================== */
 .ambient-bg {
   position: fixed;
@@ -228,120 +215,72 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  background: var(--stage);
 }
 
-.ambient-orb {
+.ambient-glow {
   position: absolute;
+  top: -300px;
+  left: 50%;
+  width: 900px;
+  height: 900px;
+  transform: translateX(-50%);
   border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.85;
-  will-change: transform;
-  animation: orbFloat 22s ease-in-out infinite alternate;
-}
-
-.ambient-orb.orb-1 {
-  width: 580px;
-  height: 580px;
-  top: -140px;
-  right: -80px;
-  background: radial-gradient(circle, rgba(255, 118, 46, 0.32), transparent 70%);
-}
-
-.ambient-orb.orb-2 {
-  width: 680px;
-  height: 680px;
-  bottom: -200px;
-  left: -140px;
-  background: radial-gradient(circle, rgba(64, 92, 107, 0.55), transparent 70%);
-  animation-duration: 28s;
-  animation-direction: alternate-reverse;
-}
-
-.ambient-grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(247, 245, 239, 0.14) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse at 50% 25%, black 40%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 25%, black 40%, transparent 85%);
-  animation: gridBreath 9s ease-in-out infinite;
+  background: radial-gradient(circle, rgba(255, 118, 46, 0.1) 0%, transparent 70%);
 }
 
 /* ==========================================================================
    Componentes de identidad
    ========================================================================== */
 @layer components {
-  /* Encabezado de vidrio (máximo un blur de encabezado por vista). */
+  /* Barra superior de vidrio (única capa con blur de encabezado por vista). */
   .glass {
     background: rgba(10, 21, 28, 0.72);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     backdrop-filter: blur(20px) saturate(160%);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--hairline);
   }
 
-  /* Paneles de vidrio (máximo tres capas con blur por vista). */
+  /* Vidrio flotante: menús, popovers y superficies sobre el contenido. */
+  .material,
   .glass-panel {
-    background: rgba(17, 34, 44, 0.72);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    background: rgba(15, 29, 38, 0.78);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 18px;
     box-shadow: var(--shadow-card);
   }
 
-  .card-surface {
-    background: linear-gradient(180deg, #152b38 0%, #11222c 100%);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: var(--shadow-card);
+  /* Tarjeta: superficie plana con filete, sin sombra. */
+  .surface,
+  .card-surface,
+  .interactive-card {
+    background: var(--surface-1);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-card);
   }
 
-  /* Tarjeta interactiva: reposo plano; el levantado y el cónico solo con puntero fino. */
+  /* Tarjeta interactiva: misma forma, con transición de resorte. El hover lo pone Card con motion. */
   .interactive-card {
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    border-radius: 16px;
-    background: linear-gradient(180deg, #152b38 0%, #11222c 100%);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-card);
     transition:
-      transform 400ms var(--ease-spring),
-      box-shadow 250ms ease,
-      border-color 300ms ease;
+      transform 320ms var(--ease-spring),
+      border-color 250ms ease;
   }
 
-  /* Borde cónico mandarín (::before) y superficie interior (::after) */
-  .interactive-card::before {
-    content: "";
-    position: absolute;
-    inset: -50%;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 350ms ease;
-    background: conic-gradient(
-      transparent 0deg,
-      transparent 230deg,
-      rgba(255, 118, 46, 0.5) 290deg,
-      #ff762e 330deg,
-      #ffb08a 345deg,
-      #ff762e 355deg,
-      transparent 360deg
-    );
+  /* Etiqueta mono de sección */
+  .eyebrow {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff9a63;
   }
 
-  .interactive-card::after {
-    content: "";
-    position: absolute;
-    inset: 1px;
-    z-index: 0;
-    border-radius: 15px;
-    pointer-events: none;
-    background: linear-gradient(180deg, #152b38 0%, #11222c 100%);
-  }
-
-  /* Foco que sigue el cursor (variables --mx / --my fijadas por useSpotlight) */
+  /* Resplandor que sigue el cursor: máximo 8 % de mandarín (variables --mx / --my fijadas por useSpotlight). */
   .spotlight-glow {
     position: absolute;
     inset: 0;
@@ -349,113 +288,23 @@
     pointer-events: none;
     opacity: 0;
     transition: opacity 250ms ease;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 118, 46, 0.16), transparent 70%);
-  }
-
-  /* Destello diagonal al entrar */
-  .card-glare {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    transform: translateX(-100%) rotate(25deg);
-    background: linear-gradient(90deg, transparent, rgba(247, 245, 239, 0.08), transparent);
-    transition: transform 900ms var(--ease-spring);
-  }
-
-  .interactive-card > *:not(.spotlight-glow):not(.card-glare) {
-    position: relative;
-    z-index: 3;
-  }
-
-  /* Botón con destello diagonal (no cambia el layout) */
-  .btn-shine {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .btn-shine::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 42%;
-    pointer-events: none;
-    background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
-    transform: translateX(-130%) skewX(-18deg);
-    transition: transform 600ms var(--ease-spring);
-  }
-
-  .btn-shine:focus-visible::before {
-    transform: translateX(340%) skewX(-18deg);
-  }
-
-  /* Subrayado mandarín del título que se dibuja */
-  .title-underline {
-    position: relative;
-    display: inline-block;
-    padding-bottom: 12px;
-  }
-
-  .title-underline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 96px;
-    height: 3px;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--mandarin), rgba(255, 118, 46, 0.2));
-    transform-origin: left center;
-    animation: underlineDraw 1s var(--ease-spring) 450ms backwards;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 118, 46, 0.08), transparent 70%);
   }
 }
 
-/* Hover real: solo con puntero fino (touch y (hover:none) quedan sin levantar ni cónico) */
+/* Hover real: solo con puntero fino (touch y (hover:none) no muestran el resplandor). */
 @media (hover: hover) and (pointer: fine) {
-  .interactive-card:hover,
-  .interactive-card:focus-visible {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-hover);
-    border-color: transparent;
-  }
-
-  .interactive-card:hover::before,
-  .interactive-card:focus-visible::before {
-    opacity: 1;
-    animation: borderSpin 5s linear infinite;
-  }
-
   .interactive-card:hover .spotlight-glow,
   .interactive-card:focus-visible .spotlight-glow {
     opacity: 1;
   }
-
-  .interactive-card:hover .card-glare,
-  .interactive-card:focus-visible .card-glare {
-    transform: translateX(100%) rotate(25deg);
-  }
-
-  .btn-shine:hover::before {
-    transform: translateX(340%) skewX(-18deg);
-  }
-}
-
-.interactive-card:active {
-  transform: scale(0.98);
-  transition-duration: 150ms;
-}
-
-.btn-shine:active {
-  transform: scale(0.97);
 }
 
 /* Utilidades de entrada. Retraso con --d (por defecto 0s). */
 @layer utilities {
   .animate-top-slide {
     animation-name: topSlide;
-    animation-duration: 750ms;
+    animation-duration: 280ms;
     animation-timing-function: var(--ease-spring);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -463,7 +312,7 @@
 
   .animate-card-in {
     animation-name: cardIn;
-    animation-duration: 750ms;
+    animation-duration: 320ms;
     animation-timing-function: var(--ease-spring);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -471,7 +320,7 @@
 
   .animate-title-up {
     animation-name: titleUp;
-    animation-duration: 800ms;
+    animation-duration: 320ms;
     animation-timing-function: var(--ease-spring);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -479,7 +328,7 @@
 
   .animate-group-in {
     animation-name: groupEnter;
-    animation-duration: 500ms;
+    animation-duration: 300ms;
     animation-timing-function: var(--ease-spring);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -487,7 +336,7 @@
 
   .animate-panel-in {
     animation-name: panelIn;
-    animation-duration: 300ms;
+    animation-duration: 240ms;
     animation-timing-function: var(--ease-soft);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -495,7 +344,7 @@
 
   .animate-user-in {
     animation-name: userIn;
-    animation-duration: 400ms;
+    animation-duration: 280ms;
     animation-timing-function: var(--ease-spring);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -503,7 +352,7 @@
 
   .animate-msg-in {
     animation-name: msgIn;
-    animation-duration: 250ms;
+    animation-duration: 220ms;
     animation-timing-function: var(--ease-out);
     animation-delay: var(--d, 0s);
     animation-fill-mode: backwards;
@@ -529,23 +378,7 @@
   }
 }
 
-/* Sin mouse: orbes más chicos y sin deriva del orbe 2 ni respiración de la grilla. */
-@media (hover: none), (max-width: 767px) {
-  .ambient-orb {
-    filter: blur(60px);
-  }
-
-  .ambient-orb.orb-2 {
-    animation: none;
-  }
-
-  .ambient-grid {
-    animation: none;
-    opacity: 0.7;
-  }
-}
-
-/* Movimiento reducido: todo estático, queda el estado final visible. */
+/* Movimiento reducido: sin desplazamiento, resorte ni transición; queda el estado final visible al instante. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -556,19 +389,14 @@
     scroll-behavior: auto !important;
   }
 
-  .ambient-orb,
-  .ambient-grid,
-  .interactive-card::before,
-  .spotlight-glow,
-  .card-glare {
-    display: none !important;
-  }
-
   .interactive-card:hover,
   .interactive-card:focus-visible,
-  .interactive-card:active,
-  .btn-shine:active {
+  .interactive-card:active {
     transform: none !important;
+  }
+
+  .spotlight-glow {
+    display: none !important;
   }
 }
 
