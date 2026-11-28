@@ -74,7 +74,7 @@ export function PasswordForm({ onChanged }: Props) {
   const describe = (field: PasswordField) => (errors[field] ? `account-${field}-error` : undefined);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label="Cambiar contraseña">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4" aria-label="Cambiar contraseña">
       <div className="space-y-2">
         <Label htmlFor="account-current">Contraseña actual</Label>
         <Input
@@ -89,7 +89,7 @@ export function PasswordForm({ onChanged }: Props) {
           aria-describedby={describe('current')}
         />
         {errors.current && (
-          <p id="account-current-error" className="animate-msg-in text-sm text-destructive">
+          <p id="account-current-error" className="text-sm text-destructive">
             {errors.current}
           </p>
         )}
@@ -111,16 +111,16 @@ export function PasswordForm({ onChanged }: Props) {
         <div id="account-next-meter" className="space-y-1">
           <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
             <div
-              className="h-full bg-primary transition-[width] duration-250 ease-out motion-reduce:transition-none"
+              className="h-full bg-[#8aa2b0] transition-[width] duration-250 ease-out motion-reduce:transition-none"
               style={{ width: `${meterRatio * 100}%` }}
             />
           </div>
-          <p className="text-[13px] leading-5 text-muted-foreground tabular-nums">
+          <p className="text-caption text-[#8aa2b0] tabular-nums">
             {values.next.length} de {PASSWORD_MIN} caracteres mínimos
           </p>
         </div>
         {errors.next && (
-          <p id="account-next-error" className="animate-msg-in text-sm text-destructive">
+          <p id="account-next-error" className="text-sm text-destructive">
             {errors.next}
           </p>
         )}
@@ -140,24 +140,24 @@ export function PasswordForm({ onChanged }: Props) {
           aria-describedby={describe('confirm')}
         />
         {errors.confirm && (
-          <p id="account-confirm-error" className="animate-msg-in text-sm text-destructive">
+          <p id="account-confirm-error" className="text-sm text-destructive">
             {errors.confirm}
           </p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div className="flex flex-col gap-3 pt-1 md:flex-row md:items-center md:justify-between">
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
           aria-pressed={visible}
-          className="inline-flex h-10 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="inline-flex h-11 items-center gap-2 self-start rounded-control px-2 text-body text-[#8aa2b0] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:h-10"
         >
           {visible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
           {visible ? 'Ocultar' : 'Mostrar'} contraseñas
         </button>
-        <Button type="submit" data-testid="account-save" disabled={busy}>
+        <Button type="submit" data-testid="account-save" disabled={busy} className="w-full md:w-auto">
           {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
           Cambiar contraseña
         </Button>
@@ -168,7 +168,7 @@ export function PasswordForm({ onChanged }: Props) {
           id="account-error"
           data-testid="account-error"
           role="alert"
-          className="animate-msg-in rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive"
+          className="rounded-md border border-destructive/50 px-3 py-2 text-sm text-destructive"
         >
           {serverError}
         </div>

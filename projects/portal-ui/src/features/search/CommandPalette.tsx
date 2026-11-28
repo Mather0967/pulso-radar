@@ -110,14 +110,14 @@ export function CommandPalette({ open, onOpenChange }: Props) {
 
   const projectName = (id: string) => projects.find((p) => p.id === id)?.name ?? id;
 
-  const itemClass =
-    'h-11 md:h-9 data-[selected=true]:bg-[rgba(255,118,46,.12)] data-[selected=true]:shadow-[inset_2px_0_0_0_#ff762e]';
-  const groupClass = '[&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em]';
+  const itemClass = 'h-11 md:h-9 rounded-[10px] data-[selected=true]:bg-surface-2';
+  const groupClass =
+    '[&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.06em] [&_[cmdk-group-heading]]:text-[#8aa2b0]';
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} label="Buscar en el portal" filter={substringFilter}>
-        <CommandInput placeholder="Buscar páginas, proyectos, trabajos…" />
-        <CommandList className="animate-fade-in min-h-0 flex-1">
+        <CommandInput className="h-[52px] text-[17px]" placeholder="Buscar páginas, proyectos, trabajos…" />
+        <CommandList className="min-h-0 flex-1">
           <CommandEmpty>Sin resultados</CommandEmpty>
 
           <CommandGroup className={groupClass} heading="Ir a">
@@ -217,7 +217,7 @@ export function CommandPalette({ open, onOpenChange }: Props) {
           </CommandGroup>
         </CommandList>
 
-        <div className="mt-auto flex h-12 shrink-0 items-center gap-4 overflow-x-auto border-t border-border px-4 text-xs text-muted-foreground">
+        <div className="mt-auto flex h-12 shrink-0 items-center gap-4 overflow-x-auto border-t border-hairline px-4 text-caption text-[#8aa2b0]">
           <span className="inline-flex items-center gap-1.5">
             <CommandShortcut className="ml-0 font-mono">↑↓</CommandShortcut> moverse
           </span>

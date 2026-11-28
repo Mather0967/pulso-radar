@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, Monitor } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
@@ -68,10 +68,10 @@ export function SessionsCard({ refreshKey = 0 }: Props) {
     <section aria-labelledby="sessions-title" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h2 id="sessions-title" className="text-lg font-semibold leading-7">
+          <h2 id="sessions-title" className="text-headline">
             Sesiones activas
           </h2>
-          <p className="text-sm text-muted-foreground">Dispositivos donde tu cuenta tiene la sesión abierta.</p>
+          <p className="text-body text-[#8aa2b0]">Dispositivos donde tu cuenta tiene la sesión abierta.</p>
         </div>
         {state.status === 'ready' && (
           <Button
@@ -79,7 +79,7 @@ export function SessionsCard({ refreshKey = 0 }: Props) {
             data-testid="revoke-others"
             onClick={() => setConfirmOthers(true)}
             disabled={!hasOthers || busy !== null}
-            className="min-h-10 border-destructive/60 text-destructive hover:text-destructive md:min-h-9"
+            className="border-destructive/60 text-destructive hover:text-destructive"
           >
             {busy === 'others' && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
             Cerrar las demás sesiones
@@ -96,7 +96,7 @@ export function SessionsCard({ refreshKey = 0 }: Props) {
       )}
 
       {state.status === 'error' && (
-        <div role="alert" className="animate-msg-in flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/50 px-3 py-3">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/50 px-3 py-3">
           <p className="text-sm text-destructive">{state.message}</p>
           <Button variant="outline" onClick={() => void reload()}>
             Reintentar
@@ -113,31 +113,33 @@ export function SessionsCard({ refreshKey = 0 }: Props) {
       )}
 
       {state.status === 'ready' && sessions.length > 0 && (
-        <ul data-testid="sessions-list" className="card-surface divide-y divide-border rounded-lg border border-border">
-          {sessions.map((s, i) => (
+        <ul data-testid="sessions-list" className="divide-y divide-hairline">
+          {sessions.map((s) => (
             <li
               key={s.id}
               data-testid="session-row"
               data-session-id={s.id}
-              style={{ '--d': `${Math.min(i, 9) * 0.04}s` } as CSSProperties}
-              className={`animate-fade-in flex min-h-12 items-center gap-3 px-4 py-3 ${
-                s.current ? 'bg-[rgba(255,118,46,.05)] shadow-[inset_2px_0_0_0_rgba(255,118,46,.45)]' : ''
-              }`}
+              className="flex min-h-[52px] items-center gap-3 py-3"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
-                <Monitor className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2">
+                <Monitor className="h-4 w-4 text-[#8aa2b0]" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{sessionTitle(s.browser)}</p>
+                <p className="truncate text-body font-medium">{sessionTitle(s.browser)}</p>
                 <p
-                  className="truncate font-mono text-xs text-muted-foreground tabular-nums"
+                  className="truncate font-mono text-caption text-[#8aa2b0] tabular-nums"
                   title={sessionFullDate(s.createdAt) ?? undefined}
                 >
                   {sessionRelativeLabel(s.createdAt)}
                 </p>
               </div>
               {s.current ? (
-                <Badge variant="outline" className="shrink-0 whitespace-nowrap">Esta sesión</Badge>
+                <Badge
+                  variant="default"
+                  className="shrink-0 whitespace-nowrap rounded-full bg-[rgba(255,118,46,.12)] text-[#ff9a63]"
+                >
+                  Esta sesión
+                </Badge>
               ) : (
                 <Button
                   variant="outline"
@@ -145,7 +147,7 @@ export function SessionsCard({ refreshKey = 0 }: Props) {
                   data-testid="session-revoke"
                   aria-label={`Cerrar la sesión de ${sessionTitle(s.browser)}`}
                   onClick={() => setTarget(s)}
-                  className="min-h-10 shrink-0 border-destructive/60 text-destructive hover:text-destructive md:min-h-8"
+                  className="h-11 shrink-0 border-destructive/60 text-destructive hover:text-destructive md:h-8"
                 >
                   Cerrar
                 </Button>
