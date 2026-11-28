@@ -14,10 +14,16 @@ const AdminPage = lazy(() => import('@/features/admin/AdminPage'));
 
 function PageFallback() {
   return (
-    <div role="status" aria-label="Cargando página" aria-busy="true" className="mx-auto flex w-full max-w-[1200px] flex-col gap-4">
-      <Skeleton className="h-9 w-56 rounded-md" />
-      <Skeleton className="h-[168px] w-full rounded-lg" />
-      <Skeleton className="h-[168px] w-full rounded-lg" />
+    <div role="status" aria-label="Cargando página" aria-busy="true" className="mx-auto flex w-full max-w-[1200px] flex-col gap-8">
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-3 w-24 rounded-md motion-reduce:animate-none" />
+        <Skeleton className="h-11 w-72 max-w-full rounded-md md:h-14 motion-reduce:animate-none" />
+      </div>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[120px] rounded-card motion-reduce:animate-none" />
+        ))}
+      </div>
     </div>
   );
 }
