@@ -210,8 +210,15 @@ export default function CalendarPage() {
 
   // Cambio de mes: el contenido se desliza 24 px y aparece; una animación nueva cancela la anterior.
   const prevKey = useRef(animateKeyValue(effectiveView, range))
+  const firstRender = useRef(true)
   useEffect(() => {
     const key = animateKeyValue(effectiveView, range)
+    // El montaje inicial no desliza: solo los cambios posteriores de mes/vista.
+    if (firstRender.current) {
+      firstRender.current = false
+      prevKey.current = key
+      return
+    }
     if (prevKey.current === key) return
     prevKey.current = key
     const el = bodyRef.current

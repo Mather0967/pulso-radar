@@ -58,7 +58,7 @@ type FilterFieldsProps = {
 }
 
 /** Los tres selects de filtro. Usan 'all' como valor de «Todos» (Radix no admite valor vacío). */
-export function FilterFields({ filters, people, onChange, triggerClassName = 'h-10 w-full sm:w-[196px]' }: FilterFieldsProps) {
+export function FilterFields({ filters, people, onChange, triggerClassName = 'h-11 w-full md:h-9' }: FilterFieldsProps) {
   const assigneeInactive =
     filters.assignee !== NO_FILTER && !people.some((p) => p.id === filters.assignee)
   const projectLabel = filters.project === NO_FILTER ? 'Proyecto: todos' : PROJECT_LABEL[filters.project as ProjectId]
@@ -177,10 +177,12 @@ function WideToolbar({
           ) : null}
         </div>
       </div>
-      <div role="group" aria-label="Filtros" className="flex flex-wrap items-center gap-2">
-        <FilterFields filters={filters} people={people} onChange={onFiltersChange} />
+      <div className="flex flex-col gap-2">
+        <div role="group" aria-label="Filtros" className="grid md:grid-cols-3 gap-2 w-full">
+          <FilterFields filters={filters} people={people} onChange={onFiltersChange} />
+        </div>
         {active > 0 ? (
-          <Button variant="ghost" size="sm" onClick={() => onFiltersChange(EMPTY_FILTERS)}>
+          <Button variant="ghost" size="sm" onClick={() => onFiltersChange(EMPTY_FILTERS)} className="self-end">
             Limpiar filtros
           </Button>
         ) : null}
@@ -194,11 +196,11 @@ function NarrowToolbar({ title, view, filters, people, onFiltersChange, onToday,
   const active = activeFilterCount(filters)
   return (
     <div className="material sticky top-0 z-20 -mx-4 flex flex-col gap-2 rounded-none border-x-0 border-t-0 px-4 pb-2 pt-2">
-      <div className="flex h-11 items-center justify-between gap-2">
-        <h2 data-testid="cal-title" aria-live="polite" className="min-w-0 truncate text-title">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 data-testid="cal-title" aria-live="polite" className="order-first w-full min-w-0 truncate text-title">
           {title}
         </h2>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex h-11 w-full items-center justify-end gap-2">
           <Button variant="outline" onClick={onToday} data-testid="cal-today" className="h-11 rounded-full px-4">
             Hoy
           </Button>

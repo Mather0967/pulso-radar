@@ -6,7 +6,6 @@ import { JOB_DRAG_TYPE } from './jobs'
 type Props = {
   date: Date
   isToday: boolean
-  isOutside?: boolean
   /** Solo si el usuario puede crear: clic en la celda abre «Nuevo trabajo» para ese día. */
   onCreate?: (date: Date) => void
   /** Se llama al soltar un trabajo arrastrado sobre la celda. */
@@ -42,7 +41,7 @@ export function DayNumber({ date, isToday, className }: { date: Date; isToday: b
   )
 }
 
-export function DayCell({ date, isToday, isOutside = false, onCreate, onDropJob, className, style, children }: Props) {
+export function DayCell({ date, isToday, onCreate, onDropJob, className, style, children }: Props) {
   const dateKey = toIso(date)
   const [over, setOver] = useState(false)
 
@@ -72,7 +71,6 @@ export function DayCell({ date, isToday, isOutside = false, onCreate, onDropJob,
       }}
       className={cn(
         'relative flex min-w-0 flex-col gap-1 bg-surface-1 p-1.5 transition-colors duration-150',
-        isOutside && 'opacity-40',
         over && 'bg-surface-2 ring-1 ring-inset ring-primary',
         onCreate && 'cursor-pointer hover:bg-surface-2/50',
         className,

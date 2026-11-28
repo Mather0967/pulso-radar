@@ -100,7 +100,7 @@ function AdminPanel() {
         <TabsList
           aria-label="Secciones de administración"
           indicatorId="admin-tabs"
-          className="w-full justify-start overflow-x-auto"
+          className="max-w-full self-start justify-start overflow-x-auto"
         >
           <TabsTrigger value="users" data-testid="tab-users">
             Usuarios

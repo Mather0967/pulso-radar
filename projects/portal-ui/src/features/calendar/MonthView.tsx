@@ -58,14 +58,13 @@ export function MonthView({
               key={key}
               date={date}
               isToday={key === todayKey}
-              isOutside={outside}
               onCreate={canCreate ? onCreate : undefined}
               onDropJob={onDropJob}
               className="min-h-[112px] animate-fade-in"
               style={{ animationDelay: `${Math.min(i, 12) * 18}ms` }}
             >
               <span className="flex items-center gap-1.5">
-                <DayNumber date={date} isToday={key === todayKey} />
+                <DayNumber date={date} isToday={key === todayKey} className={outside ? 'opacity-40' : undefined} />
               </span>
               {list.slice(0, MAX_CHIPS).map((job) => (
                 <JobChip
