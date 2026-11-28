@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -46,15 +47,17 @@ export default function App() {
   }, [setSearch]);
 
   return (
-    <SessionProvider>
-      <AmbientBackground />
-      <BrowserRouter basename="/portal">
-        <TooltipProvider delayDuration={300}>
-          <AppRoutes onOpenSearch={() => setSearch(true)} />
-          <Toaster />
-          <CommandPalette open={searchOpen} onOpenChange={setSearch} />
-        </TooltipProvider>
-      </BrowserRouter>
-    </SessionProvider>
+    <MotionConfig reducedMotion="user">
+      <SessionProvider>
+        <AmbientBackground />
+        <BrowserRouter basename="/portal">
+          <TooltipProvider delayDuration={300}>
+            <AppRoutes onOpenSearch={() => setSearch(true)} />
+            <Toaster />
+            <CommandPalette open={searchOpen} onOpenChange={setSearch} />
+          </TooltipProvider>
+        </BrowserRouter>
+      </SessionProvider>
+    </MotionConfig>
   );
 }

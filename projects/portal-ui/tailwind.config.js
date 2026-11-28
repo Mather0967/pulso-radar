@@ -41,6 +41,10 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        'surface-1': '#0f1d26',
+        'surface-2': '#11222c',
+        hairline: 'var(--hairline)',
+        'hairline-strong': 'var(--hairline-strong)',
         rivect: {
           medianoche: '#0a151c',
           'medianoche-2': '#11222c',
@@ -68,6 +72,8 @@ export default {
         },
       },
       borderRadius: {
+        card: 'var(--radius-card)',
+        control: 'var(--radius-control)',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
@@ -81,8 +87,23 @@ export default {
         out: 'var(--ease-out)',
         soft: 'var(--ease-soft)',
       },
+      fontSize: {
+        display: ['clamp(2.5rem,5vw,3.5rem)', { lineHeight: '1.05', letterSpacing: '-0.03em', fontWeight: '600' }],
+        title: ['1.75rem', { lineHeight: '1.14', letterSpacing: '-0.02em', fontWeight: '600' }],
+        headline: ['1.3125rem', { lineHeight: '1.38', letterSpacing: '-0.012em', fontWeight: '600' }],
+        body: ['0.9375rem', { lineHeight: '1.47', letterSpacing: '-0.01em' }],
+        caption: ['0.75rem', { lineHeight: '1.33' }],
+      },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
+        sans: [
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          '"Geist Variable"',
+          '"Segoe UI Variable"',
+          'system-ui',
+          'sans-serif',
+        ],
         mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
       },
       keyframes: {
@@ -90,25 +111,9 @@ export default {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
-        orbFloat: {
-          '0%': { transform: 'translate(0, 0) scale(1)' },
-          '50%': { transform: 'translate(-36px, 52px) scale(1.07)' },
-          '100%': { transform: 'translate(30px, -40px) scale(0.95)' },
-        },
-        gridBreath: {
-          '0%, 100%': { opacity: '0.55' },
-          '50%': { opacity: '1' },
-        },
-        borderSpin: {
-          from: { transform: 'rotate(0deg)' },
-          to: { transform: 'rotate(360deg)' },
-        },
       },
       animation: {
         shimmer: 'shimmer 1.6s linear infinite',
-        'orb-float': 'orbFloat 22s ease-in-out infinite alternate',
-        'grid-breath': 'gridBreath 9s ease-in-out infinite',
-        'border-spin': 'borderSpin 5s linear infinite',
       },
     },
   },

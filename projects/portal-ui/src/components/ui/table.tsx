@@ -17,7 +17,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("[&_tr]:border-b [&_tr]:border-border", className)} {...props} />
+  <thead ref={ref} className={cn("[&_tr]:border-b [&_tr]:border-hairline", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -41,13 +41,13 @@ const TableFooter = React.forwardRef<
 ))
 TableFooter.displayName = "TableFooter"
 
-// Fila de 48 de alto.
+// Fila de 52 de alto, filete hairline entre filas; la última no lleva filete.
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
       className={cn(
-        "h-12 border-b border-border transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-muted",
+        "h-[52px] border-b border-hairline transition-colors duration-150 last:border-0 hover:bg-surface-2/60 data-[state=selected]:bg-surface-2",
         className
       )}
       {...props}
@@ -61,7 +61,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<
     <th
       ref={ref}
       className={cn(
-        "h-10 px-4 text-left align-middle text-xs font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-4 text-left align-middle text-caption font-medium uppercase tracking-[0.06em] text-[#8AA2B0] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -74,7 +74,7 @@ const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<
   ({ className, ...props }, ref) => (
     <td
       ref={ref}
-      className={cn("px-4 py-2 align-middle text-foreground [&:has([role=checkbox])]:pr-0", className)}
+      className={cn("px-4 align-middle text-foreground [&:has([role=checkbox])]:pr-0", className)}
       {...props}
     />
   )

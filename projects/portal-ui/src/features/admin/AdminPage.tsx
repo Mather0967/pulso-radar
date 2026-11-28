@@ -22,9 +22,12 @@
  *  - messages-tab, message-compose, message-to, message-body, message-send, unread-count,
  *    mark-all-read, messages-list, message-item (data-message-id, data-read), mark-read.
  */
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useSearchParams } from 'react-router-dom';
+import { CountUp } from '@/components/motion/CountUp';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { riseIn } from '@/lib/motion';
 import { useSession } from '@/lib/session';
 import { GrantsTab } from './GrantsTab';
 import { MessagesTab } from './MessagesTab';
@@ -73,37 +76,35 @@ function AdminPanel() {
 
   const loaded = usersState.status === 'ready';
   const stats = statsFromUsers(usersState.users);
-  const statValue = (n: number) => (loaded ? String(n) : '–');
+  const usersValue = (n: number) => (loaded ? n : null);
+  const unreadValue = messagesState.status === 'ready' ? messagesState.unread : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-8 px-4 py-6 md:px-6 md:py-8">
-      <header className="flex flex-col gap-3 animate-panel-in">
-        <p className="font-mono text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-[#ff9a63]">
-          Solo administradores
-        </p>
-        <h1 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-foreground md:text-[28px] md:leading-9">
-          Administración del portal
-        </h1>
-        <p className="max-w-2xl text-sm leading-[22px] text-muted-foreground">
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10">
+      <header className="flex flex-col gap-4">
+        <p className="eyebrow">Solo administradores</p>
+        <h1 className="text-display text-foreground">Administración del portal</h1>
+        <p className="max-w-2xl text-body text-[#8AA2B0]">
           Usuarios, invitaciones, permisos y mensajes del equipo. Cambiar rol, estado o permisos cierra las sesiones del
           usuario.
         </p>
-        <dl data-testid="admin-stats" className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-          <Stat index={0} label="Activos" value={statValue(stats.active)} />
-          <Stat index={1} label="Administradores" value={statValue(stats.admins)} />
-          <Stat index={2} label="Inactivos" value={statValue(stats.inactive)} />
-          <Stat index={3} label="Sin leer" value={messagesState.status === 'ready' ? String(messagesState.unread) : '–'} />
+        <dl data-testid="admin-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat index={0} label="Activos" value={usersValue(stats.active)} />
+          <Stat index={1} label="Administradores" value={usersValue(stats.admins)} />
+          <Stat index={2} label="Inactivos" value={usersValue(stats.inactive)} />
+          <Stat index={3} label="Sin leer" value={unreadValue} accent />
         </dl>
       </header>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabName)} className="flex flex-col gap-6">
         <TabsList
           aria-label="Secciones de administración"
-          className="h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b border-border bg-transparent p-0"
+          indicatorId="admin-tabs"
+          className="max-w-full self-start justify-start overflow-x-auto"
         >
           <TabsTrigger value="users" data-testid="tab-users">
             Usuarios
-            {loaded ? <span className="ml-2 text-xs tabular-nums text-muted-foreground">{usersState.users.length}</span> : null}
+            {loaded ? <span className="ml-2 text-caption tabular-nums text-[#8AA2B0]">{usersState.users.length}</span> : null}
           </TabsTrigger>
           <TabsTrigger value="grants" data-testid="tab-grants">
             Permisos
@@ -111,7 +112,7 @@ function AdminPanel() {
           <TabsTrigger value="messages" data-testid="tab-messages">
             Mensajes
             {messagesState.unread > 0 ? (
-              <span data-testid="messages-badge" className="ml-2 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium tabular-nums text-foreground">
+              <span data-testid="messages-badge" className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-caption font-medium tabular-nums text-[#FF9A63]">
                 {unreadBadgeText(messagesState.unread)}
               </span>
             ) : null}
@@ -159,11 +160,16 @@ function AdminPanel() {
   );
 }
 
-function Stat({ index, label, value }: { index: number; label: string; value: string }) {
+/** Feature metric: `value` null = todavía no hay dato (se muestra «–» y CountUp no se monta). */
+function Stat({ index, label, value, accent = false }: { index: number; label: string; value: number | null; accent?: boolean }) {
+  const reduced = useReducedMotion() ?? false;
+  const lit = accent && value !== null && value > 0;
   return (
-    <div className="card-surface animate-fade-in flex flex-col gap-1 px-4 py-3" style={{ '--d': `${index * 0.06}s` } as CSSProperties}>
-      <dt className="text-[13px] leading-5 text-muted-foreground">{label}</dt>
-      <dd className="font-mono text-[28px] font-semibold leading-9 tabular-nums text-foreground">{value}</dd>
-    </div>
+    <motion.div {...riseIn(index, reduced)} className="surface flex flex-col gap-2 p-5">
+      <dt className="text-caption uppercase tracking-[0.06em] text-[#8AA2B0]">{label}</dt>
+      <dd className={`text-[40px] font-semibold leading-none tracking-[-0.03em] tabular-nums ${lit ? 'text-primary' : 'text-foreground'}`}>
+        {value === null ? '–' : <CountUp value={value} />}
+      </dd>
+    </motion.div>
   );
 }

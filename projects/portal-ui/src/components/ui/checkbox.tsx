@@ -4,7 +4,7 @@ import { Check } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-// Marcado: check mandarina sobre fondo plano (no relleno, para no sumar primarios).
+// Marcado: caja de 6 px de radio, relleno mandarina con check medianoche.
 // Área de toque ampliada a ~40px con el pseudo-elemento ::before.
 const Checkbox = React.forwardRef<
   React.ElementRef<typeof CheckboxPrimitive.Root>,
@@ -13,7 +13,7 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      "peer relative size-4 shrink-0 rounded-[4px] border border-input bg-background transition-colors duration-150 before:absolute before:-inset-3 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-foreground data-[state=checked]:bg-foreground data-[state=checked]:text-background",
+      "peer relative size-4 shrink-0 rounded-[6px] border border-hairline-strong bg-surface-1 transition-colors duration-150 before:absolute before:-inset-3 before:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-[#0A151C]",
       className
     )}
     {...props}

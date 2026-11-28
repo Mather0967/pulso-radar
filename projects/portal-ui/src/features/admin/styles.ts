@@ -1,10 +1,17 @@
 import type { CSSProperties } from 'react';
 
-/** Avatar con iniciales sobre degradado mandarín/pizarra (como en el portal anterior). */
+/** Avatar con iniciales sobre superficie media, crema y sin aro. */
 export const AVATAR_STYLE: CSSProperties = {
-  background: 'linear-gradient(135deg, rgba(255,118,46,.38), #405c6b)',
-  color: '#f7f5ef',
-  border: '1px solid rgba(255,255,255,.12)',
+  background: '#11222C',
+  color: '#F7F5EF',
+  border: '1px solid rgba(247,245,239,.14)',
+};
+
+/** Avatar de administradores: igual, con aro mandarina de 1 px. */
+export const AVATAR_ADMIN_STYLE: CSSProperties = {
+  background: '#11222C',
+  color: '#F7F5EF',
+  border: '1px solid rgba(255,118,46,.55)',
 };
 
 /** Entrada escalonada: 60 ms por fila, como máximo 12 pasos. */

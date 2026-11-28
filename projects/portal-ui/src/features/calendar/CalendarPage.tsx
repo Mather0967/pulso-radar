@@ -210,8 +210,15 @@ export default function CalendarPage() {
 
   // Cambio de mes: el contenido se desliza 24 px y aparece; una animación nueva cancela la anterior.
   const prevKey = useRef(animateKeyValue(effectiveView, range))
+  const firstRender = useRef(true)
   useEffect(() => {
     const key = animateKeyValue(effectiveView, range)
+    // El montaje inicial no desliza: solo los cambios posteriores de mes/vista.
+    if (firstRender.current) {
+      firstRender.current = false
+      prevKey.current = key
+      return
+    }
     if (prevKey.current === key) return
     prevKey.current = key
     const el = bodyRef.current
@@ -223,7 +230,7 @@ export default function CalendarPage() {
         { transform: `translateX(${d}px)`, opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
       ],
-      { duration: 250, easing: 'cubic-bezier(0.34, 1.25, 0.64, 1)' },
+      { duration: 250, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     )
   }, [effectiveView, range])
 
@@ -383,7 +390,7 @@ export default function CalendarPage() {
 
   let body: ReactNode
   const emptyBlock = (
-    <div className="mt-4 flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-8 text-center">
+    <div className="mt-4 flex flex-col items-center gap-3 rounded-card border border-dashed border-hairline px-6 py-8 text-center">
       <p className="text-base font-semibold leading-6">No hay trabajos en este rango.</p>
       {canWrite ? (
         <Button variant="outline" onClick={() => openNew(startOfDay())}>
@@ -395,7 +402,7 @@ export default function CalendarPage() {
   if (failed) {
     const forbidden = errorStatus === 403
     body = (
-      <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-5">
+      <div role="alert" className="surface flex flex-col items-start gap-3 p-5">
         <p className="text-sm leading-5 text-foreground">{error ?? 'No se pudo cargar el calendario.'}</p>
         {forbidden ? null : (
           <Button variant="outline" onClick={() => void data.reload()}>
@@ -461,7 +468,7 @@ export default function CalendarPage() {
   return (
     <div className={cn("mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-4 py-4 md:gap-6 md:px-6 md:py-6", narrow && "pb-24")}>
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className={cn('text-[28px] font-semibold leading-9 tracking-tight', narrow && 'sr-only')}>Calendario</h1>
+        <h1 className={cn('text-display', narrow && 'sr-only')}>Calendario</h1>
         {readOnly ? (
           <Badge
             variant="outline"
@@ -489,7 +496,7 @@ export default function CalendarPage() {
         onNew={() => openNew(startOfDay())}
       />
 
-      <section ref={bodyRef} aria-label="Trabajos" className="card-surface min-w-0 rounded-xl p-3 md:p-4">
+      <section ref={bodyRef} aria-label="Trabajos" className="surface min-w-0 overflow-hidden p-3 md:p-4">
         {body}
       </section>
 

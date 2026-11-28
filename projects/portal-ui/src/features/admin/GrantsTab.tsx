@@ -118,11 +118,11 @@ function GrantsEditor({ users, selected, onSelect, onUpdateGrants }: GrantsEdito
   }
 
   return (
-    <form data-testid="grants-form" className="glass-panel flex flex-col gap-5 p-5" onSubmit={onSubmit} noValidate>
+    <form data-testid="grants-form" className="surface flex flex-col gap-5 p-5 md:p-6" onSubmit={onSubmit} noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="grant-user">Usuario</Label>
         <Select value={selected?.id ?? ''} onValueChange={onSelect}>
-          <SelectTrigger id="grant-user" data-testid="grant-user">
+          <SelectTrigger id="grant-user" data-testid="grant-user" className="h-11 w-full md:h-9">
             <SelectValue placeholder="Seleccionar usuario" />
           </SelectTrigger>
           <SelectContent>
@@ -172,13 +172,13 @@ function GrantsEditor({ users, selected, onSelect, onUpdateGrants }: GrantsEdito
       ) : null}
 
       <div>
-        <Button type="submit" disabled={!editable || !dirty || saving} data-testid="grants-save">
+        <Button type="submit" disabled={!editable || !dirty || saving} data-testid="grants-save" className="h-11 md:h-9">
           {saving ? 'Guardando…' : 'Guardar permisos'}
         </Button>
       </div>
 
       <Dialog open={confirming} onOpenChange={(open) => !open && setConfirming(false)}>
-        <DialogContent data-testid="grants-confirm">
+        <DialogContent data-testid="grants-confirm" className="material">
           <DialogHeader>
             <DialogTitle>¿Quitar acceso a {selected?.name}?</DialogTitle>
             <DialogDescription>

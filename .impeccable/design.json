@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T00:00:00Z",
+  "title": "Design System: Portal RIVECT",
+  "extensions": {
+    "colorMeta": {
+      "stage": { "role": "neutral", "displayName": "Escenario Medianoche", "canonical": "#0A151C", "tonalRamp": ["#05090C", "#0A151C", "#0F1D26", "#11222C", "#1A2F3B", "#25404E", "#3E5C6B", "#8AA2B0"] },
+      "surface-1": { "role": "neutral", "displayName": "Superficie 1", "canonical": "#0F1D26", "tonalRamp": ["#0A151C", "#0F1D26", "#11222C", "#172D39", "#1E3845", "#2A4655", "#40606F", "#8AA2B0"] },
+      "surface-2": { "role": "neutral", "displayName": "Superficie 2", "canonical": "#11222C", "tonalRamp": ["#0F1D26", "#11222C", "#172D39", "#1E3845", "#2A4655", "#40606F", "#6A8594", "#A9BCC6"] },
+      "ink": { "role": "neutral", "displayName": "Crema", "canonical": "#F7F5EF", "tonalRamp": ["#4A4E50", "#6E7274", "#9A9C98", "#C4D0D7", "#DCE3E6", "#E9EEF0", "#F7F5EF", "#FFFFFF"] },
+      "ink-2": { "role": "neutral", "displayName": "Tinta 2", "canonical": "#C4D0D7", "tonalRamp": ["#405C6B", "#5B7D8F", "#8AA2B0", "#A9BCC6", "#C4D0D7", "#DCE3E6", "#EEF2F4", "#FFFFFF"] },
+      "ink-3": { "role": "neutral", "displayName": "Tinta 3", "canonical": "#8AA2B0", "tonalRamp": ["#405C6B", "#4F6E7D", "#6A8594", "#8AA2B0", "#A3B8C3", "#BCCBD3", "#D5DFE4", "#EEF2F4"] },
+      "mandarin": { "role": "primary", "displayName": "Mandarina", "canonical": "#FF762E", "tonalRamp": ["#5A2A14", "#7A3A1C", "#9C4A22", "#BF5A28", "#FF762E", "#FF9A63", "#FFBC96", "#FFE3D2"] },
+      "mandarin-hover": { "role": "primary", "displayName": "Mandarina Profunda", "canonical": "#E6621B", "tonalRamp": ["#5A2A14", "#7A3A1C", "#9C4A22", "#B04E1E", "#E6621B", "#F07A3A", "#FFA47A", "#FFD9C4"] },
+      "pizarra": { "role": "neutral", "displayName": "Pizarra", "canonical": "#405C6B", "tonalRamp": ["#1C2A31", "#26363E", "#30454F", "#405C6B", "#5B7D8F", "#7E9AA7", "#A9BCC6", "#D5DFE4"] },
+      "destructive": { "role": "status", "displayName": "Destructivo", "canonical": "#D93226", "tonalRamp": ["#4A1410", "#6B1D17", "#8C261E", "#B02E24", "#D93226", "#E5584E", "#EE8A83", "#F7C5C1"] },
+      "hairline": { "role": "neutral", "displayName": "Filete", "canonical": "rgba(247, 245, 239, 0.08)", "tonalRamp": ["rgba(247,245,239,0.02)", "rgba(247,245,239,0.04)", "rgba(247,245,239,0.06)", "rgba(247,245,239,0.08)", "rgba(247,245,239,0.10)", "rgba(247,245,239,0.12)", "rgba(247,245,239,0.16)", "rgba(247,245,239,0.20)"] },
+      "hairline-strong": { "role": "neutral", "displayName": "Filete Fuerte", "canonical": "rgba(247, 245, 239, 0.14)", "tonalRamp": ["rgba(247,245,239,0.06)", "rgba(247,245,239,0.08)", "rgba(247,245,239,0.10)", "rgba(247,245,239,0.14)", "rgba(247,245,239,0.18)", "rgba(247,245,239,0.22)", "rgba(247,245,239,0.28)", "rgba(247,245,239,0.34)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Título de página, una vez por vista." },
+      "title": { "displayName": "Title", "purpose": "Títulos de sección sin display." },
+      "headline": { "displayName": "Headline", "purpose": "Títulos de tarjeta." },
+      "body": { "displayName": "Body", "purpose": "Texto base, 15 px." },
+      "caption": { "displayName": "Caption", "purpose": "Descripciones, badges, tooltips y encabezados de menú." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Curva de entrada de elementos y conteo." },
+      { "name": "ease-spring", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Transiciones de tarjetas y botones (CSS)." },
+      { "name": "ease-soft", "value": "cubic-bezier(0.25, 0.8, 0.25, 1)", "purpose": "Paneles y flotantes." },
+      { "name": "spring-pill", "value": "{ type: 'spring', stiffness: 380, damping: 32, mass: 0.8 }", "purpose": "Indicador deslizante (layoutId) de pestañas, selectores y navegación." },
+      { "name": "rise-in", "value": "opacity 0 to 1, y 8px, 240ms, stagger 0.04s, max 7 steps", "purpose": "Entrada escalonada de elementos (riseIn)." },
+      { "name": "count-up", "value": "12 steps, cubic ease-out, ends at target", "purpose": "Cifras que entran contando (CountUp)." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Cambios de color pequeños." },
+      { "name": "duration-base", "value": "250ms", "purpose": "Transiciones de filete y opacidad." },
+      { "name": "duration-slow", "value": "320ms", "purpose": "Transiciones con resorte." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Única acción de relleno por vista; píldora mandarina.",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 8px 16px; border: 0; border-radius: 999px; background: #FF762E; color: #0A151C; font: 500 14px/1 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; transition: background-color 200ms, transform 200ms; } .ds-btn-primary:hover { background: #E6621B; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid #FF762E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción secundaria con filete fuerte sobre Superficie 2.",
+      "html": "<button class=\"ds-btn-secondary\">Cancelar</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 8px 16px; border: 1px solid rgba(247,245,239,0.14); border-radius: 999px; background: #11222C; color: #F7F5EF; font: 500 14px/1 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; transition: background-color 200ms; } .ds-btn-secondary:hover { background: #172D39; } .ds-btn-secondary:focus-visible { outline: 2px solid #FF762E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Surface Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Tarjeta plana con filete de 1 px y radio de 22 px, sin sombra.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-title\">Cifra del día</p><p class=\"ds-card-value\">128</p></div>",
+      "css": ".ds-card { background: #0F1D26; border: 1px solid rgba(247,245,239,0.08); border-radius: 22px; padding: 20px; color: #F7F5EF; } .ds-card-title { margin: 0; font: 400 13px/20px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; color: #8AA2B0; } .ds-card-value { margin: 8px 0 0; font: 600 1.75rem/1.14 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Lista segmentada en píldora; la píldora activa se desliza con resorte.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-tab-active\">Hoy</button><button class=\"ds-tab\">Semana</button></div>",
+      "css": ".ds-tabs { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid rgba(247,245,239,0.08); border-radius: 999px; background: #0F1D26; } .ds-tab { position: relative; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: #8AA2B0; font: 500 14px/1 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; transition: color 150ms; } .ds-tab:hover { color: #F7F5EF; } .ds-tab-active { background: #11222C; color: #F7F5EF; } .ds-tab:focus-visible { outline: 2px solid #FF762E; outline-offset: 3px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Campo de 44 px con filete fuerte; el foco pinta el borde en mandarina.",
+      "html": "<input class=\"ds-input\" placeholder=\"Buscar empresa\" />",
+      "css": ".ds-input { box-sizing: border-box; width: 100%; height: 44px; padding: 8px 12px; border: 1px solid rgba(247,245,239,0.14); border-radius: 12px; background: #0F1D26; color: #F7F5EF; font: 400 15px/1.47 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Geist Variable\", system-ui, sans-serif; transition: border-color 150ms; } .ds-input::placeholder { color: #8AA2B0; } .ds-input:focus-visible { outline: none; border-color: #FF762E; box-shadow: 0 0 0 2px rgba(255,118,46,0.3); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Escenario de medianoche",
+    "overview": "El portal es un escenario oscuro y silencioso. Cada pantalla tiene un único dato iluminado y el resto queda en un negro azulado que no compite. La luz viene de una sola fuente, la mandarina, reservada para lo que el usuario debe activar o mirar primero. La forma separa los planos: tarjetas planas con filete y radios generosos, sin sombras. El movimiento es breve y con resorte; las cifras entran contando. Se rechazan los dashboards de tarjetas con brillos, bordes cónicos y orbes.",
+    "keyCharacteristics": [
+      "Fondo casi negro azulado (#0A151C) con superficies en escalón de un tono.",
+      "Una sola luz de color: la mandarina (#FF762E), limitada a primario, activo y foco.",
+      "Planos separados por filetes y forma, no por sombra.",
+      "Indicador deslizante con resorte como firma de estado activo.",
+      "Cifras que entran contando, con cifras tabulares.",
+      "Vidrio solo en la barra superior y en superficies flotantes."
+    ],
+    "rules": [
+      { "name": "The Mandarín Escaso Rule", "body": "La mandarina aparece solo en la acción primaria, en el indicador activo y en el foco. Una vista tiene como mucho una acción mandarina.", "section": "colors" },
+      { "name": "The Cifra Iluminada Rule", "body": "Los números de las métricas usan cifras tabulares y entran contando. El número es el primer elemento leído en su tarjeta.", "section": "typography" },
+      { "name": "The Forma Sin Sombra Rule", "body": "Las superficies están planas en reposo. La separación la dan el filete y el escalón de tono, no una sombra.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar la mandarina solo para primario, activo y foco, con una acción primaria por vista.",
+      "Do separar tarjetas con filete de 1 px y escalón de tono (surface-1 sobre stage).",
+      "Do usar píldoras para botones, pestañas y etiquetas, y tarjetas de 22 px para contenedores.",
+      "Do usar cifras tabulares en métricas.",
+      "Do mantener el indicador deslizante para el estado activo de pestañas, navegación y selectores."
+    ],
+    "donts": [
+      "Don't añadir box-shadow a tarjetas ni a botones en reposo.",
+      "Don't usar la mandarina como fondo de paneles, bordes decorativos o iconos sin función.",
+      "Don't usar degradados, orbes o brillos de color sobre tarjetas.",
+      "Don't animar el fondo ambiental; el resplandor es estático.",
+      "Don't dejar outline: none; el foco es siempre el anillo mandarina."
+    ]
+  }
+}

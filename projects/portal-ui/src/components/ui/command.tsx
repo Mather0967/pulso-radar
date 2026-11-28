@@ -15,7 +15,8 @@ const Command = React.forwardRef<
   <CommandPrimitive
     ref={ref}
     className={cn(
-      "flex h-full w-full flex-col overflow-hidden rounded-md bg-popover text-popover-foreground",
+      // La superficie `material` la pone DialogContent (CommandDialog); acá no se repinta el fondo.
+      "flex h-full w-full flex-col overflow-hidden rounded-[22px] text-popover-foreground",
       className
     )}
     {...props}
@@ -40,7 +41,7 @@ const CommandDialog = ({ children, label = "Buscador", filter, ...props }: Comma
         aria-label={label}
         aria-describedby={undefined}
         data-testid="command-dialog"
-        className="top-[120px] max-h-[480px] max-w-[640px] translate-y-0 overflow-hidden p-0 max-sm:top-0 max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0 sm:rounded-2xl"
+        className="top-[120px] max-h-[480px] max-w-[640px] translate-y-0 overflow-hidden p-0 max-sm:top-0 max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-none max-sm:border-0 sm:rounded-[22px]"
       >
         <DialogTitle className="sr-only">{label}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -58,12 +59,12 @@ const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className, ...props }, ref) => (
-  <div cmdk-input-wrapper="" className="flex h-12 items-center gap-2 border-b border-border px-3">
+  <div cmdk-input-wrapper="" className="flex h-[52px] items-center gap-2 border-b border-hairline px-3">
     <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        "flex h-12 w-full rounded-md bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-[52px] w-full rounded-md bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
@@ -108,7 +109,7 @@ const CommandSeparator = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Separator>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Separator>
 >(({ className, ...props }, ref) => (
-  <CommandPrimitive.Separator ref={ref} className={cn("-mx-1 h-px bg-border", className)} {...props} />
+  <CommandPrimitive.Separator ref={ref} className={cn("-mx-1 h-px bg-hairline", className)} {...props} />
 ))
 CommandSeparator.displayName = CommandPrimitive.Separator.displayName
 
@@ -120,7 +121,7 @@ const CommandItem = React.forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-11 cursor-default select-none items-center gap-2 rounded-md px-2 text-sm text-foreground outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-[rgba(255,118,46,0.12)] data-[selected=true]:text-foreground data-[selected=true]:before:absolute data-[selected=true]:before:inset-y-1.5 data-[selected=true]:before:left-0 data-[selected=true]:before:w-0.5 data-[selected=true]:before:rounded-full data-[selected=true]:before:bg-primary data-[selected=true]:before:content-[''] md:min-h-9 [&_svg]:shrink-0",
+      "relative flex h-11 cursor-default select-none items-center gap-2 rounded-[10px] px-3 text-sm text-foreground outline-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-surface-2 md:h-9 [&_svg]:shrink-0",
       className
     )}
     {...props}

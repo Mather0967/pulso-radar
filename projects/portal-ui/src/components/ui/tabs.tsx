@@ -1,86 +1,93 @@
 import * as React from "react"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
+import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { SPRING } from "@/lib/motion"
 
-const Tabs = TabsPrimitive.Root
+// Wrapper que publica el valor activo (controlado o no) para que cada trigger
+// sepa si es la pestaña activa y dibuje la píldora deslizante.
+const TabsValueContext = React.createContext<string | undefined>(undefined)
+const TabsIndicatorContext = React.createContext<string>("tabs-pill")
 
-// Lista en línea con un único indicador deslizante mandarín bajo la pestaña activa.
-// El indicador se mide con --tab-x / --tab-w (px) sobre la lista; se mueve con
-// transform (250 ms, --ease-spring) y su ancho se fija sin animar.
-const TabsList = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, children, ...props }, ref) => {
-  const innerRef = React.useRef<HTMLDivElement | null>(null)
-  const setRef = React.useCallback(
-    (node: HTMLDivElement | null) => {
-      innerRef.current = node
-      if (typeof ref === "function") ref(node)
-      else if (ref) ref.current = node
-    },
-    [ref]
-  )
+type TabsProps = React.ComponentPropsWithoutRef<typeof TabsPrimitive.Root>
 
-  React.useLayoutEffect(() => {
-    const list = innerRef.current
-    if (!list) return
+const Tabs = React.forwardRef<React.ElementRef<typeof TabsPrimitive.Root>, TabsProps>(
+  ({ value, defaultValue, onValueChange, ...props }, ref) => {
+    const [inner, setInner] = React.useState<string | undefined>(defaultValue)
+    const current = value ?? inner
 
-    const measure = () => {
-      const active = list.querySelector<HTMLElement>('[role="tab"][data-state="active"]')
-      if (!active) {
-        list.style.setProperty("--tab-w", "0px")
-        return
-      }
-      list.style.setProperty("--tab-x", `${active.offsetLeft}px`)
-      list.style.setProperty("--tab-w", `${active.offsetWidth}px`)
-    }
+    const handleChange = React.useCallback(
+      (next: string) => {
+        if (value === undefined) setInner(next)
+        onValueChange?.(next)
+      },
+      [value, onValueChange]
+    )
 
-    measure()
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null
-    ro?.observe(list)
-    const mo = new MutationObserver(measure)
-    mo.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-state"] })
-    return () => {
-      ro?.disconnect()
-      mo.disconnect()
-    }
-  }, [])
+    return (
+      <TabsValueContext.Provider value={current}>
+        <TabsPrimitive.Root ref={ref} value={current} onValueChange={handleChange} {...props} />
+      </TabsValueContext.Provider>
+    )
+  }
+)
+Tabs.displayName = TabsPrimitive.Root.displayName
 
-  return (
+// Lista segmentada en píldora. `indicatorId` identifica la píldora animada (layoutId);
+// dos listas en la misma vista deben usar ids distintos.
+export interface TabsListProps extends React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> {
+  indicatorId?: string
+}
+
+const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, TabsListProps>(
+  ({ className, indicatorId, children, ...props }, ref) => (
     <TabsPrimitive.List
-      ref={setRef}
-      className={cn("relative flex items-center gap-6 border-b border-border", className)}
+      ref={ref}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border border-hairline bg-surface-1 p-1",
+        className
+      )}
       {...props}
     >
-      {children}
-      <span
-        aria-hidden="true"
-        data-tab-indicator=""
-        className="pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-t-sm bg-primary shadow-[0_0_10px_rgba(255,118,46,0.35)] transition-transform duration-[250ms] ease-[var(--ease-spring)] motion-reduce:transition-none"
-        style={{
-          width: "var(--tab-w, 0px)",
-          transform: "translateX(var(--tab-x, 0px))",
-        }}
-      />
+      <TabsIndicatorContext.Provider value={indicatorId ?? "tabs-pill"}>
+        {children}
+      </TabsIndicatorContext.Provider>
     </TabsPrimitive.List>
   )
-})
+)
 TabsList.displayName = TabsPrimitive.List.displayName
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
   React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
->(({ className, ...props }, ref) => (
-  <TabsPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "relative inline-flex min-h-11 items-center justify-center whitespace-nowrap px-0 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground md:min-h-9",
-      className
-    )}
-    {...props}
-  />
-))
+>(({ className, children, value, ...props }, ref) => {
+  const activeValue = React.useContext(TabsValueContext)
+  const indicatorId = React.useContext(TabsIndicatorContext)
+  const active = activeValue === value
+
+  return (
+    <TabsPrimitive.Trigger
+      ref={ref}
+      value={value}
+      className={cn(
+        "relative inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 data-[state=active]:text-foreground md:h-9",
+        className
+      )}
+      {...props}
+    >
+      {active ? (
+        <motion.span
+          aria-hidden="true"
+          layoutId={indicatorId}
+          transition={SPRING}
+          className="absolute inset-0 z-0 rounded-full border border-hairline-strong bg-surface-2"
+        />
+      ) : null}
+      <span className="relative z-10 inline-flex items-center">{children}</span>
+    </TabsPrimitive.Trigger>
+  )
+})
 TabsTrigger.displayName = TabsPrimitive.Trigger.displayName
 
 const TabsContent = React.forwardRef<
@@ -90,7 +97,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      "mt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200",
+      "mt-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background data-[state=active]:animate-in data-[state=active]:fade-in-0 data-[state=active]:duration-200",
       className
     )}
     {...props}

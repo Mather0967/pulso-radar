@@ -25,22 +25,23 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       style={
         {
-          "--normal-bg": "hsl(var(--popover))",
-          "--normal-text": "hsl(var(--popover-foreground))",
-          "--normal-border": "hsl(var(--border))",
-          "--success-bg": "hsl(var(--popover))",
-          "--success-text": "hsl(var(--popover-foreground))",
+          // Mismo vidrio que `.material`: sonner pinta el fondo con estas variables, así que van con el valor del material.
+          "--normal-bg": "rgba(15,29,38,.78)",
+          "--normal-text": "#F7F5EF",
+          "--normal-border": "rgba(247,245,239,.14)",
+          "--success-bg": "rgba(15,29,38,.78)",
+          "--success-text": "#F7F5EF",
           "--success-border": "hsl(var(--hecho, 152 55% 50%))",
-          "--error-bg": "hsl(var(--popover))",
-          "--error-text": "hsl(var(--popover-foreground))",
+          "--error-bg": "rgba(15,29,38,.78)",
+          "--error-text": "#F7F5EF",
           "--error-border": "hsl(var(--destructive))",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "group toast rounded-lg font-sans shadow-none",
+          toast: "group toast material rounded-[14px] font-sans shadow-none",
           title: "text-sm font-medium text-foreground",
-          description: "text-[13px] text-muted-foreground",
+          description: "text-[13px] text-[#8AA2B0]",
           actionButton: "bg-secondary text-secondary-foreground",
           cancelButton: "bg-muted text-muted-foreground",
         },

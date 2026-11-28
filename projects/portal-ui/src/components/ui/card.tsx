@@ -1,10 +1,12 @@
 import * as React from "react"
+import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { useSpotlight } from "@/lib/useSpotlight"
+import { SPRING } from "@/lib/motion"
 
-// Superficie: `card-surface` (degradado del brief v2). Con `interactive`:
-// borde cónico, foco que sigue el cursor y destello (clases de globals.css).
+// Superficie: `.surface` (filete 1px, radio 22px, sin sombra). Con `interactive`:
+// hover con resorte (y -2) solo con puntero fino, y foco que sigue el cursor.
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   interactive?: boolean
 }
@@ -12,6 +14,13 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, interactive = false, children, ...props }, ref) => {
     const spot = useSpotlight<HTMLDivElement>()
+    const finePointer = React.useMemo(
+      () =>
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(pointer: fine)").matches,
+      []
+    )
     const setRef = React.useCallback(
       (node: HTMLDivElement | null) => {
         if (interactive) (spot as React.MutableRefObject<HTMLDivElement | null>).current = node
@@ -25,7 +34,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       return (
         <div
           ref={setRef}
-          className={cn("card-surface rounded-lg border border-border text-card-foreground", className)}
+          className={cn("surface text-card-foreground", className)}
           {...props}
         >
           {children}
@@ -34,18 +43,16 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     }
 
     return (
-      <div
+      <motion.div
         ref={setRef}
-        className={cn(
-          "interactive-card animate-card-in relative overflow-hidden rounded-2xl border border-border text-card-foreground",
-          className
-        )}
-        {...props}
+        whileHover={finePointer ? { y: -2 } : undefined}
+        transition={SPRING}
+        className={cn("surface relative overflow-hidden text-card-foreground", className)}
+        {...(props as React.ComponentPropsWithoutRef<typeof motion.div>)}
       >
         <div className="spotlight-glow" aria-hidden="true" />
-        <div className="card-glare" aria-hidden="true" />
         <div className="relative z-[3] flex min-w-0 flex-1 flex-col">{children}</div>
-      </div>
+      </motion.div>
     )
   }
 )
@@ -62,7 +69,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("text-base font-semibold leading-6 tracking-tight text-foreground", className)}
+      className={cn("text-headline leading-tight tracking-tight text-foreground", className)}
       {...props}
     />
   )

@@ -221,7 +221,7 @@ export function JobDialog({ job, initialDate, me, people, onClose, onCreate, onU
       >
         <form data-testid="job-form" noValidate onSubmit={submit} className="flex min-h-0 flex-col">
           <DialogHeader className="space-y-1 px-6 pb-3 pr-12 pt-5">
-            <DialogTitle className="text-lg font-semibold leading-7">{title}</DialogTitle>
+            <DialogTitle className="text-headline">{title}</DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
               {readOnly ? 'Solo lectura.' : 'Los campos marcados con * son obligatorios.'}
             </DialogDescription>
