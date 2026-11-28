@@ -87,6 +87,86 @@
   --dur-slow: 320ms;
 }
 
+/*
+  Modo claro (pulso-theme = light, aplicado en <html data-theme="light">).
+  Redefine las mismas variables que el modo oscuro; la mandarina no cambia.
+*/
+[data-theme="light"] {
+  color-scheme: light;
+
+  --background: 45 33% 95%; /* #f7f5ef */
+  --foreground: 202 44% 12%; /* #11222c */
+  --card: 0 0% 100%; /* #ffffff */
+  --card-foreground: 202 44% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 202 44% 12%;
+  --primary: 21 100% 59%;
+  --primary-foreground: 203 47% 7%;
+  --secondary: 47 22% 92%; /* #efede6 */
+  --secondary-foreground: 202 44% 12%;
+  --muted: 47 22% 92%;
+  --muted-foreground: 201 25% 34%; /* #405c6b */
+  --accent: 47 22% 92%;
+  --accent-foreground: 202 44% 12%;
+  --destructive: 4 70% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 46 16% 84%; /* #dcd9cf */
+  --input: 44 11% 74%;
+  --ring: 21 100% 59%;
+
+  --medianoche: #f7f5ef;
+  --medianoche-2: #efede6;
+  --stage: #f7f5ef;
+  --surface-1: #ffffff;
+  --surface-2: #efede6;
+  --hairline: rgba(17, 34, 44, 0.1);
+  --hairline-strong: rgba(17, 34, 44, 0.16);
+  --ink: #11222c;
+  --ink-2: #405c6b;
+  --ink-3: #5b7d8f;
+  --ink-on-accent: #0a151c;
+  --line: var(--hairline);
+  --line-strong: var(--hairline-strong);
+  --accent-soft: rgba(255, 118, 46, 0.14);
+  --accent-glow: rgba(255, 118, 46, 0.3);
+  --focus: #ff762e;
+}
+
+/* Superficies de vidrio y etiquetas con fondo claro (los valores oscuros van fijos en las clases). */
+[data-theme="light"] .glass {
+  background: rgba(247, 245, 239, 0.8);
+}
+
+[data-theme="light"] .material,
+[data-theme="light"] .glass-panel {
+  background: rgba(255, 255, 255, 0.86);
+}
+
+[data-theme="light"] .eyebrow {
+  color: #b3511b;
+}
+
+/* Utilidades de Tailwind con hex fijo (surface-1/2, rivect-ink): mismas capas que las variables. */
+[data-theme="light"] .bg-surface-1 {
+  background-color: #ffffff;
+}
+
+[data-theme="light"] .bg-surface-2 {
+  background-color: #efede6;
+}
+
+[data-theme="light"] .text-rivect-ink {
+  color: #11222c;
+}
+
+[data-theme="light"] .text-rivect-ink-2 {
+  color: #405c6b;
+}
+
+[data-theme="light"] .text-rivect-ink-3 {
+  color: #5b7d8f;
+}
+
 @layer base {
   * {
     @apply border-border;

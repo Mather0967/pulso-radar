@@ -1,12 +1,21 @@
 import { MotionConfig } from 'motion/react'
+import { Toaster } from '@/components/ui/sonner'
+import { PulsoStoreProvider } from '@/data/store'
 import { SmoothScroll } from '@/lib/smooth-scroll'
+import Shell from '@/app/Shell'
+import { initTheme } from '@/app/theme'
 
-// Shell provisorio: lo reemplaza Task 4 (src/app/Shell.tsx).
+// Antes del primer render: el tema guardado (pulso-theme) ya está en <html data-theme>.
+initTheme()
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll>
-        <main className="p-8"><h1 className="text-display">Pulso</h1></main>
+        <PulsoStoreProvider>
+          <Shell />
+          <Toaster />
+        </PulsoStoreProvider>
       </SmoothScroll>
     </MotionConfig>
   )
