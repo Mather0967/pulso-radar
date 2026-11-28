@@ -1,5 +1,5 @@
 import type { CalendarMe, Job } from '@/lib/types'
-import { DayCell } from './DayCell'
+import { DayCell, DayNumber } from './DayCell'
 import { JobChip } from './JobChip'
 import { SHORT_DAYS_ES, toIso, weekDays } from './dates'
 import { canEditJob, groupByDate } from './jobs'
@@ -39,7 +39,7 @@ export function WeekView({
       role="group"
       aria-label="Semana"
       key={animateKey}
-      className="grid grid-cols-7 gap-1.5 animate-in fade-in-0 duration-200 motion-reduce:animate-none"
+      className="grid grid-cols-7 gap-px bg-hairline animate-in fade-in-0 duration-200 motion-reduce:animate-none"
     >
       {days.map((date, i) => {
         const key = toIso(date)
@@ -53,12 +53,9 @@ export function WeekView({
             onDropJob={onDropJob}
             className="min-h-[240px]"
           >
-            <div className="flex items-baseline gap-1.5 px-0.5">
-              <span className="text-xs font-medium text-muted-foreground">{SHORT_DAYS_ES[i]}</span>
-              <span className="flex items-center gap-1.5 text-sm font-medium tabular-nums text-foreground">
-                {date.getDate()}
-                {key === todayKey ? <span aria-label="Hoy" className="size-1.5 rounded-full bg-foreground" /> : null}
-              </span>
+            <div className="flex items-center gap-2 border-b border-hairline pb-2">
+              <span className="text-caption uppercase tracking-[0.06em] text-[#8AA2B0]">{SHORT_DAYS_ES[i]}</span>
+              <DayNumber date={date} isToday={key === todayKey} />
             </div>
             {list.map((job) => (
               <JobChip

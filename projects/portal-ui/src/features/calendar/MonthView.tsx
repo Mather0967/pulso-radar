@@ -1,6 +1,5 @@
-import { cn } from '@/lib/utils'
 import type { CalendarMe, Job } from '@/lib/types'
-import { DayCell } from './DayCell'
+import { DayCell, DayNumber } from './DayCell'
 import { JobChip } from './JobChip'
 import { MONTHS_ES, SHORT_DAYS_ES, monthGrid, toIso } from './dates'
 import { canEditJob, groupByDate } from './jobs'
@@ -41,15 +40,15 @@ export function MonthView({
   const grid = monthGrid(cursor)
 
   return (
-    <div role="group" aria-label={`Mes de ${MONTHS_ES[cursor.getMonth()]}`} key={animateKey} className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-7 gap-1.5" aria-hidden="true">
+    <div role="group" aria-label={`Mes de ${MONTHS_ES[cursor.getMonth()]}`} key={animateKey} className="flex flex-col">
+      <div className="grid grid-cols-7 border-b border-hairline" aria-hidden="true">
         {SHORT_DAYS_ES.map((label) => (
-          <div key={label} className="px-1.5 text-xs font-medium text-muted-foreground">
+          <div key={label} className="px-2 py-2 text-caption uppercase tracking-[0.06em] text-[#8AA2B0]">
             {label}
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="grid grid-cols-7 gap-px bg-hairline">
         {grid.map((date, i) => {
           const key = toIso(date)
           const list = byDate.get(key) ?? []
@@ -66,10 +65,7 @@ export function MonthView({
               style={{ animationDelay: `${Math.min(i, 12) * 18}ms` }}
             >
               <span className="flex items-center gap-1.5">
-                <span className={cn('text-xs font-medium tabular-nums', key === todayKey ? 'text-foreground' : 'text-muted-foreground')}>
-                  {date.getDate()}
-                </span>
-                {key === todayKey ? <span aria-label="Hoy" className="size-1.5 rounded-full bg-foreground" /> : null}
+                <DayNumber date={date} isToday={key === todayKey} />
               </span>
               {list.slice(0, MAX_CHIPS).map((job) => (
                 <JobChip
@@ -90,7 +86,7 @@ export function MonthView({
                     e.stopPropagation()
                     onMore(date)
                   }}
-                  className="self-start rounded-sm px-1.5 py-0.5 text-xs text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="h-6 self-start rounded-full px-2 text-caption text-[#8AA2B0] transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   +{list.length - MAX_CHIPS} más
                 </button>

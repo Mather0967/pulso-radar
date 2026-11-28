@@ -20,6 +20,28 @@ function carriesJob(e: DragEvent): boolean {
   return Array.from(e.dataTransfer?.types ?? []).includes(JOB_DRAG_TYPE)
 }
 
+/** Número del día. Hoy va dentro de un círculo mandarina con número oscuro. */
+export function DayNumber({ date, isToday, className }: { date: Date; isToday: boolean; className?: string }) {
+  if (isToday) {
+    return (
+      <span
+        aria-label="Hoy"
+        className={cn(
+          'flex size-7 shrink-0 items-center justify-center rounded-full bg-primary font-mono text-sm font-semibold tabular-nums text-[#0A151C]',
+          className,
+        )}
+      >
+        {date.getDate()}
+      </span>
+    )
+  }
+  return (
+    <span className={cn('flex size-7 shrink-0 items-center justify-center font-mono text-sm tabular-nums text-foreground', className)}>
+      {date.getDate()}
+    </span>
+  )
+}
+
 export function DayCell({ date, isToday, isOutside = false, onCreate, onDropJob, className, style, children }: Props) {
   const dateKey = toIso(date)
   const [over, setOver] = useState(false)
@@ -49,11 +71,10 @@ export function DayCell({ date, isToday, isOutside = false, onCreate, onDropJob,
         if (id) onDropJob(id, dateKey)
       }}
       className={cn(
-        'relative flex min-w-0 flex-col gap-1 rounded-md border bg-card p-1.5 transition-colors duration-150',
-        isToday ? 'border-foreground/50' : 'border-border',
-        isOutside && 'opacity-50',
-        over && 'border-primary bg-accent',
-        onCreate && 'cursor-pointer hover:border-[#354650]',
+        'relative flex min-w-0 flex-col gap-1 bg-surface-1 p-1.5 transition-colors duration-150',
+        isOutside && 'opacity-40',
+        over && 'bg-surface-2 ring-1 ring-inset ring-primary',
+        onCreate && 'cursor-pointer hover:bg-surface-2/50',
         className,
       )}
     >

@@ -2,7 +2,7 @@ import type { DragEvent, KeyboardEvent, MouseEvent } from 'react'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { Job } from '@/lib/types'
-import { PROJECT_LABEL, PROJECT_DOT, PROJECT_TINT, STATUS_LABEL } from './constants'
+import { PROJECT_LABEL, PROJECT_DOT, STATUS_LABEL } from './constants'
 import { JOB_DRAG_TYPE, initials } from './jobs'
 
 type Props = {
@@ -80,11 +80,12 @@ export function JobChip({
       title={tooltip}
       aria-label={`${job.title}, ${timeLabel ? `${timeLabel}, ` : ''}${PROJECT_LABEL[job.project]}, ${STATUS_LABEL[job.status]}`}
       className={cn(
-        'relative flex min-w-0 max-w-full items-center gap-1.5 overflow-hidden rounded-sm border border-l-2 border-y-transparent border-r-transparent text-left text-xs leading-4 text-foreground transition-[box-shadow,background-color] duration-150',
-        PROJECT_TINT[job.project],
+        'relative flex min-w-0 max-w-full items-center gap-1.5 overflow-hidden text-left text-foreground transition-[background-color,border-color] duration-150',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
         canDrag ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer',
-        variant === 'chip' ? 'min-h-6 px-1.5 py-0.5' : 'min-h-11 w-full px-3 py-2 text-sm leading-5',
+        variant === 'chip'
+          ? 'h-6 rounded-full border border-hairline bg-surface-2 px-2 text-caption leading-4 hover:border-hairline-strong'
+          : 'min-h-11 w-full rounded-control px-3 py-2 text-sm leading-5 hover:bg-surface-2/50',
         STATUS_CLASS[job.status],
         entering && 'animate-in fade-in-0 duration-200 motion-reduce:animate-none',
       )}
@@ -93,20 +94,20 @@ export function JobChip({
         <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', PROJECT_DOT[job.project])} />
       ) : null}
       {time ? (
-        <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{time}</span>
+        <span className="shrink-0 font-mono text-caption tabular-nums text-[#8AA2B0]">{time}</span>
       ) : null}
       {job.status === 'hecho' ? <Check className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : null}
       <span className="min-w-0 flex-1 truncate">{job.title}</span>
       {who ? (
         <span
           aria-hidden="true"
-          className="shrink-0 rounded-full border border-border px-1 font-mono text-xs leading-4 tabular-nums text-muted-foreground"
+          className="shrink-0 rounded-full border border-hairline px-1 font-mono text-caption leading-4 tabular-nums text-[#8AA2B0]"
         >
           {who}
         </span>
       ) : null}
       {variant === 'row' ? (
-        <span className="shrink-0 whitespace-nowrap text-xs text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap text-caption text-[#8AA2B0]">
           {PROJECT_LABEL[job.project]} · {STATUS_LABEL[job.status]}
         </span>
       ) : null}

@@ -28,7 +28,9 @@ export function ViewGroup({ view, narrow, onViewChange }: ViewGroupProps) {
   return (
     <ToggleGroup
       value={view}
+      indicatorId="cal-view"
       aria-label="Vista"
+      className="rounded-full border-hairline bg-surface-2 p-1"
       onValueChange={(v) => {
         if (v) onViewChange(v as CalView)
       }}
@@ -39,7 +41,7 @@ export function ViewGroup({ view, narrow, onViewChange }: ViewGroupProps) {
           value={v}
           data-testid={`view-${v}`}
           disabled={narrow && v !== 'agenda'}
-          className="min-w-20"
+          className="h-11 min-w-20 rounded-full px-4 md:h-9"
         >
           {VIEW_LABEL[v]}
         </ToggleGroupItem>
@@ -150,25 +152,25 @@ function WideToolbar({
   const active = activeFilterCount(filters)
   return (
     <div className="flex flex-col gap-3">
-      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={onPrev} disabled={!nav} aria-label="Anterior" data-testid="cal-prev">
+      <div className="surface flex flex-wrap items-center justify-between gap-3 p-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Button variant="outline" size="icon" onClick={onPrev} disabled={!nav} aria-label="Anterior" data-testid="cal-prev" className="rounded-full">
             <ChevronLeft />
           </Button>
-          <Button variant="outline" onClick={onToday} data-testid="cal-today">
+          <Button variant="outline" onClick={onToday} data-testid="cal-today" className="h-11 rounded-full px-4 md:h-9">
             Hoy
           </Button>
-          <Button variant="outline" size="icon" onClick={onNext} disabled={!nav} aria-label="Siguiente" data-testid="cal-next">
+          <Button variant="outline" size="icon" onClick={onNext} disabled={!nav} aria-label="Siguiente" data-testid="cal-next" className="rounded-full">
             <ChevronRight />
           </Button>
-          <h2 data-testid="cal-title" aria-live="polite" className="ml-2 text-lg font-semibold leading-7 tracking-tight">
+          <h2 data-testid="cal-title" aria-live="polite" className="ml-2 min-w-0 truncate text-title">
             {title}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ViewGroup view={view} narrow={false} onViewChange={onViewChange} />
           {canCreate ? (
-            <Button variant="default" onClick={onNew} data-testid="cal-new">
+            <Button variant="default" onClick={onNew} data-testid="cal-new" className="h-11 rounded-full px-5 md:h-9">
               <Plus />
               Nuevo trabajo
             </Button>
@@ -191,18 +193,18 @@ function NarrowToolbar({ title, view, filters, people, onFiltersChange, onToday,
   const [open, setOpen] = useState(false)
   const active = activeFilterCount(filters)
   return (
-    <div className="glass-panel sticky top-0 z-20 -mx-4 flex flex-col gap-2 rounded-none border-x-0 border-t-0 px-4 pb-2 pt-2">
+    <div className="material sticky top-0 z-20 -mx-4 flex flex-col gap-2 rounded-none border-x-0 border-t-0 px-4 pb-2 pt-2">
       <div className="flex h-11 items-center justify-between gap-2">
-        <h2 data-testid="cal-title" aria-live="polite" className="min-w-0 truncate text-base font-semibold leading-6">
+        <h2 data-testid="cal-title" aria-live="polite" className="min-w-0 truncate text-title">
           {title}
         </h2>
         <div className="flex shrink-0 items-center gap-2">
-          <Button variant="outline" onClick={onToday} data-testid="cal-today" className="h-11 px-3">
+          <Button variant="outline" onClick={onToday} data-testid="cal-today" className="h-11 rounded-full px-4">
             Hoy
           </Button>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" className="h-11 px-3" data-testid="filters-open">
+              <Button variant="outline" className="h-11 rounded-full px-4" data-testid="filters-open">
                 <SlidersHorizontal />
                 Filtros{active > 0 ? ` (${active})` : ''}
               </Button>
