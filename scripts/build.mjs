@@ -3,11 +3,10 @@ import path from 'node:path';
 const root=path.resolve(import.meta.dirname,'..'),src=path.join(root,'src'),dist=path.join(root,'dist/server');
 const appPublic=path.join(root,'projects/pulso-ui/public');
 fs.mkdirSync(dist,{recursive:true});
-const files={'/analysis-client.mjs':'text/javascript; charset=utf-8','/analysis-core.mjs':'text/javascript; charset=utf-8','/analysis.css':'text/css; charset=utf-8','/index.html':'text/html; charset=utf-8','/styles.css':'text/css; charset=utf-8','/app.mjs':'text/javascript; charset=utf-8','/core.mjs':'text/javascript; charset=utf-8','/workspace.mjs':'text/javascript; charset=utf-8','/evidence.mjs':'text/javascript; charset=utf-8','/evidence-assistant.mjs':'text/javascript; charset=utf-8','/snapshot.json':'application/json; charset=utf-8','/lab.mjs':'text/javascript; charset=utf-8','/operations.mjs':'text/javascript; charset=utf-8','/sync.mjs':'text/javascript; charset=utf-8','/brand-mark.svg':'image/svg+xml','/product.css':'text/css; charset=utf-8','/rivect-logo.svg':'image/svg+xml'};
-// La app React compilada reemplaza la interfaz vieja en /index.html; src/index.html queda de respaldo hasta retirar la vieja.
-const pageFile=fs.existsSync(path.join(appPublic,'index.html'))?path.join(appPublic,'index.html'):path.join(src,'index.html');
-const assets={};for(const [name,type] of Object.entries(files)) assets[name]={type,body:fs.readFileSync(path.join(src,name.slice(1)),'utf8')};
-assets['/index.html']={type:files['/index.html'],body:fs.readFileSync(pageFile,'utf8')};
+// La interfaz vieja (src/index.html y sus módulos) se retiró: el Worker sirve sólo la app React compilada.
+const pageFile=path.join(appPublic,'index.html');
+if(!fs.existsSync(pageFile))throw new Error('Falta projects/pulso-ui/public/index.html: corré npm run build en projects/pulso-ui.');
+const assets={'/index.html':{type:'text/html; charset=utf-8',body:fs.readFileSync(pageFile,'utf8')}};
 // Assets con hash de la app React: texto (js/css/svg) entra al mapa; binarios (woff/woff2/png) no, porque el Worker
 // solo guarda cuerpos utf8 y namecheap/server/main.mjs los sirve desde disco.
 const appTypes={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};

@@ -61,7 +61,7 @@ test('fallos, límites y respuesta incompleta conservan errores seguros',async()
  }
  const r=await handleGeminiEvidence(request(),async()=>Response.json({steps:[{type:'model_output',content:[{type:'text',text:JSON.stringify(answer)}]}]}));assert.equal(r.status,200);
 });
-test('build sirve el módulo del asistente y enruta la API sin clave',async()=>{
- assert.equal((await worker.fetch(new Request('http://localhost/evidence-assistant.mjs'))).status,200);
+test('build sirve la app y enruta la API del asistente sin clave',async()=>{
+ assert.equal((await worker.fetch(new Request('http://localhost/'))).status,200);
  assert.equal((await worker.fetch(request(undefined,{'X-Pulso-Gemini-Key':''}))).status,400);
 });

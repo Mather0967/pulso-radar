@@ -23,7 +23,7 @@ export async function portalFixture({port=0}={}) {
   fs.cpSync(path.join(repository,'projects/portal-ui/public'),path.join(root,'projects/portal-ui/public'),{recursive:true});
   put(path.join(root,'server/site.mjs'),"export const publicAPI=async()=>Response.json({fixture:true}); export const adminSiteAPI=async()=>Response.json({fixture:true});");
   for(const file of ['index.html','account.html','portal.html','admin.html'])put(path.join(root,'public',file),`<!doctype html><html><body>Fixture: ${file}</body></html>`);
-  fs.mkdirSync(path.join(root,'src'),{recursive:true});fs.copyFileSync(path.join(repository,'src/index.html'),path.join(root,'src/index.html'));
+  fs.cpSync(path.join(repository,'projects/pulso-ui/public'),path.join(root,'projects/pulso-ui/public'),{recursive:true});
   const saved={RIVECT_LOCAL:process.env.RIVECT_LOCAL,RIVECT_TEST:process.env.RIVECT_TEST,DATA_DIR:process.env.DATA_DIR};
   process.env.RIVECT_LOCAL='1';process.env.RIVECT_TEST='1';process.env.DATA_DIR=path.join(root,'data');
   let module;try{module=await import(pathToFileURL(path.join(root,'server/main.mjs')));}finally{

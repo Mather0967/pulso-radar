@@ -4,7 +4,9 @@ Espacio operativo de investigación, seguimiento y laboratorios de automatizaci�
 
 Ver [PRODUCT.md](PRODUCT.md) para funciones implementadas, persistencia, límites y validación. La identidad y la configuración del Site existente se preservan en `.openai/hosting.json`.
 
-Construir: `node scripts/build.mjs`. Pruebas: `node --test tests/*.test.mjs`. Desarrollo: `node scripts/dev.mjs`. El servidor local escucha únicamente en loopback.
+La interfaz es una app React en [`projects/pulso-ui/`](projects/pulso-ui) (Vite, compila en `projects/pulso-ui/public`); `src/` conserva sólo la lógica compartida y la API.
+
+Construir: `cd projects/pulso-ui && npm run build`, después `node scripts/build.mjs`. Pruebas: `node --test tests/*.test.mjs`. Desarrollo: `node scripts/dev.mjs`. El servidor local escucha únicamente en loopback.
 
 Historial: [ROADMAP-V1.md](ROADMAP-V1.md). Este documento histórico describe la primera entrega; PRODUCT.md describe la versión actual.
 

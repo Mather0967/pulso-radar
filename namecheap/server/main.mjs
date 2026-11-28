@@ -112,7 +112,7 @@ async function route(req,ip){
  const access=projectAccess(u);if(!access)return json({error:'No tenés permiso para este proyecto.'},403);
  if(!projectMethodAllowed(access,p,method))return json({error:'Tu acceso a Pulso es de sólo lectura.'},403);
  if(p==='/pulso'&&method==='GET'){
-  let page;try{page=await readFile(path.join(pulsoUiDir,'index.html'),'utf8')}catch{page=await readFile(path.join(root,'src/index.html'),'utf8')}
+  let page;try{page=await readFile(path.join(pulsoUiDir,'index.html'),'utf8')}catch{return json({error:'Pulso no está compilado en este servidor.'},503)}
   page=page.replace('<head>','<head><script src="/auth/pulso-session.js"></script>');
   return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'self'; script-src 'self' 'nonce-${u.csrf}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`}})
  }
