@@ -13,7 +13,7 @@ export const LabFrame = forwardRef<HTMLIFrameElement, LabFrameProps>(function La
   { lab, token, id, title, className },
   ref,
 ) {
-  const [doc] = useState(() => labDocument(lab, token) as string)
+  const [doc] = useState(() => labDocument(lab, token, window.RIVECT?.csrf ?? '') as string)
   return (
     <iframe
       ref={ref}

@@ -15,6 +15,8 @@ import { STAGES } from '@/data/workspace'
 import type { Company, Stage } from '@/data/types'
 import { useAccess } from '@/lib/access'
 import { SHELL_ACTION_EVENT, type ShellActionDetail } from '@/app/views'
+import { AnalysisPanel } from './AnalysisPanel'
+import { PilotPanel } from './PilotPanel'
 import { RecordsPanel } from './RecordsPanel'
 import { ReportsPanel } from './ReportsPanel'
 import { TasksPanel } from './TasksPanel'
@@ -41,6 +43,7 @@ export function Dossier({ companyId }: { companyId: string }) {
         <TabsList indicatorId="dossier-tabs" className="max-w-full flex-wrap justify-start overflow-x-auto">
           <TabsTrigger value="evidence">Evidencia</TabsTrigger>
           <TabsTrigger value="cases">Casos</TabsTrigger>
+          <TabsTrigger value="analysis">Análisis</TabsTrigger>
           <TabsTrigger value="research">Investigación</TabsTrigger>
           <TabsTrigger value="benchmark">Benchmark</TabsTrigger>
           <TabsTrigger value="demo">Demo</TabsTrigger>
@@ -53,6 +56,10 @@ export function Dossier({ companyId }: { companyId: string }) {
         </TabsContent>
         <TabsContent value="cases">
           <RecordsPanel companyId={company.id} kind="case" />
+        </TabsContent>
+        <TabsContent value="analysis" className="flex flex-col gap-6">
+          <AnalysisPanel key={company.id} companyId={company.id} />
+          <PilotPanel key={company.id} companyId={company.id} />
         </TabsContent>
         <TabsContent value="research">
           <ResearchPanel companyId={company.id} />
