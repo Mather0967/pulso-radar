@@ -61,9 +61,23 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  document.head.querySelectorAll('meta[name=pulso-nonce]').forEach((m) => m.remove())
 })
 
 describe('LabsView', () => {
+  it('el srcdoc usa el nonce de la página y nunca el CSRF', () => {
+    ;(window as unknown as { RIVECT?: unknown }).RIVECT = { id: 'u', csrf: 'CSRF-SECRETO', access: 'editor' }
+    const meta = document.createElement('meta')
+    meta.name = 'pulso-nonce'
+    meta.content = 'bm9uY2U9'
+    document.head.appendChild(meta)
+    store.initial = workspaceWith([labFixture()])
+    render(<LabsView />)
+    const srcdoc = (document.getElementById('lab-frame') as HTMLIFrameElement).getAttribute('srcdoc') ?? ''
+    expect(srcdoc).toContain('<script nonce="bm9uY2U9">')
+    expect(srcdoc).not.toContain('CSRF-SECRETO')
+  })
+
   it('crear un laboratorio agrega uno del tipo elegido', () => {
     render(<LabsView />)
 

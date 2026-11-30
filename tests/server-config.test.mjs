@@ -54,6 +54,10 @@ test('/pulso sirve la app React compilada sin la interfaz vieja y con el puente 
  assert.match(source,/pulsoUiDir=path\.join\(root,'projects\/pulso-ui\/public'\)/);assert.match(source,/path\.join\(pulsoUiDir,'index\.html'\)/);
  assert.doesNotMatch(source,/src\/index\.html/);
  assert.match(source,/<script src="\/auth\/pulso-session\.js"><\/script>/);
+ assert.match(source,/<meta name="pulso-nonce" content="\$\{nonce\}">/);
+ assert.match(source,/randomBytes\(16\)\.toString\('base64'\)/);
+ assert.match(source,/'nonce-\$\{nonce\}'/);
+ assert.doesNotMatch(source,/nonce-\$\{u\.csrf\}/);
  assert.match(source,/startsWith\('\/pulso-app\/assets\/'\)/);
  assert.match(source,/'\.woff2':\s*'font\/woff2'/);
  assert.match(source,/max-age=31536000, immutable/);

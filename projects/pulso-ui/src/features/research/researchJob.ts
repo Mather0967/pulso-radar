@@ -1,4 +1,4 @@
-import { api } from '@/lib/api'
+import { api, ApiError } from '@/lib/api'
 import type { Company, ResearchReport } from '@/data/types'
 import type { Finance } from '@/features/benchmark/finance'
 
@@ -12,8 +12,8 @@ export const START_TIMEOUT_MS = 15_000
 export const PENDING_MESSAGE =
   'La investigación sigue pendiente. Conservamos el informe anterior; volvé a abrir esta vista para consultar el estado.'
 export const READY_MESSAGE = 'Informe listo. Revisá identidad y fuentes antes de presentarlo.'
-export const CANCELLED_MESSAGE =
-  'Seguimiento cancelado. El servidor puede terminar la búsqueda, pero Pulso ya no la consulta.'
+export const CANCELLED_MESSAGE = 'Investigación cancelada. Conservamos el informe anterior.'
+export const CANCELLING_MESSAGE = 'Cancelando la investigación…'
 export const TIMEOUT_MESSAGE = 'La consulta tardó demasiado. Reintentá.'
 
 export interface JobResponse {
@@ -33,6 +33,7 @@ export interface StartPayload {
 export type PollOutcome =
   | { kind: 'complete'; report: ResearchReport }
   | { kind: 'failed'; error: string }
+  | { kind: 'cancelled' }
   | { kind: 'pending' }
 
 /** Copia de los datos que el servidor necesita para investigar (mismas claves que la vista vieja). */
@@ -113,6 +114,30 @@ export async function startResearchJob(payload: StartPayload): Promise<string> {
 }
 
 /**
+ * Pide al servidor que cancele el trabajo. Si ya había terminado (409) devuelve su resultado
+ * en vez de descartarlo.
+ */
+export async function cancelResearchJob(jobId: string): Promise<PollOutcome> {
+  const path = `/api/ai/research/${encodeURIComponent(jobId)}`
+  const t = timedSignal(REQUEST_TIMEOUT_MS)
+  try {
+    await api(`${path}/cancel`, { method: 'POST', body: {}, signal: t.signal })
+    return { kind: 'cancelled' }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      const job = (await api<JobResponse>(path, { signal: t.signal })).data
+      if (job.status === 'complete' && job.report) return { kind: 'complete', report: job.report }
+      if (job.status === 'failed') return { kind: 'failed', error: job.error || 'La investigación falló.' }
+      return { kind: 'cancelled' }
+    }
+    if (error instanceof ApiError && error.status === 404) return { kind: 'cancelled' }
+    throw toReadable(error)
+  } finally {
+    t.dispose()
+  }
+}
+
+/**
  * Consulta el trabajo hasta que termina, falla o se agota la ventana de 310 s.
  * Si `signal` se aborta (cancelación o desmontaje) lanza CancelledError.
  */
@@ -135,6 +160,7 @@ export async function pollResearchJob(
       t.dispose()
     }
     if (job.status === 'complete' && job.report) return { kind: 'complete', report: job.report }
+    if (job.status === 'cancelled') return { kind: 'cancelled' }
     if (job.status === 'failed') return { kind: 'failed', error: job.error || 'La investigación falló.' }
     onStage?.(job.stage || 'Investigando…')
     await sleep(POLL_INTERVAL_MS, signal)

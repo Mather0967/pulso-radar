@@ -26,6 +26,9 @@ export function Dossier({ companyId }: { companyId: string }) {
   const { state, sync } = usePulso()
   const { canEdit } = useAccess()
   const company = state.portfolio.companies.find((c) => c.id === companyId)
+  // Versión de informe elegida, por empresa: al cambiar de empresa vuelve a la última.
+  const [reportPick, setReportPick] = useState<{ companyId: string; id: string } | null>(null)
+  const reportId = reportPick?.companyId === companyId ? reportPick.id : undefined
 
   if (!company) {
     return sync.status === 'idle' ? (
@@ -59,7 +62,7 @@ export function Dossier({ companyId }: { companyId: string }) {
         </TabsContent>
         <TabsContent value="analysis" className="flex flex-col gap-6">
           <AnalysisPanel key={company.id} companyId={company.id} />
-          <PilotPanel key={company.id} companyId={company.id} />
+          <PilotPanel key={company.id} companyId={company.id} reportId={reportId} />
         </TabsContent>
         <TabsContent value="research">
           <ResearchPanel companyId={company.id} />
@@ -74,7 +77,7 @@ export function Dossier({ companyId }: { companyId: string }) {
           <TasksPanel />
         </TabsContent>
         <TabsContent value="reports">
-          <ReportsPanel company={company} />
+          <ReportsPanel company={company} reportId={reportId} onSelectReport={(id) => setReportPick({ companyId: company.id, id })} />
         </TabsContent>
       </Tabs>
     </div>

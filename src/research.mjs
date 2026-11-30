@@ -4,6 +4,8 @@ import {fetchWebEvidence} from './web-evidence.mjs';
 import {calculateScenarios,initialInputs,parseResearchJSON,validateResearchReport,publicUrl} from './analysis-core.mjs';
 const json=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const active=new Map();
+const aborters=new Map();
+const UUID=/^[\da-f-]{36}$/;
 const text=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,n);
 export function researchCompany(raw){const c=raw||{};const name=text(c.name,120);if(!name)throw Error('Seleccioná una empresa.');return {id:text(c.id,150),name,sector:text(c.sector,100),city:text(c.city,120),website:publicUrl(c.website),sourceUrl:publicUrl(c.sourceUrl),process:text(c.process,700),footprint:{instagram:text(c.footprint?.instagram,250),facebook:text(c.footprint?.facebook,250),linkedin:text(c.footprint?.linkedin,250),maps:text(c.footprint?.maps,250),notes:text(c.footprint?.notes,1000)}}}
 export async function researchCompanyReport(company,env,fetcher=fetch,{web=true}={}){
@@ -52,6 +54,18 @@ export async function researchAPI(request,env,ctx,fetcher=fetch){
  const url=new URL(request.url),origin=request.headers.get('Origin');if(origin&&origin!==url.origin)return json({error:'Origen no admitido.'},403);
  if(!env?.BUCKET)return json({error:'No hay almacenamiento disponible para el informe.'},503);
  const prefix='research/'+encodeURIComponent(user)+'/';
+ const cancelMatch=/^\/api\/ai\/research\/([^/]+)\/cancel$/.exec(url.pathname);
+ if(cancelMatch){
+  if(request.method!=='POST')return json({error:'Método no admitido.'},405);
+  const id=cancelMatch[1];if(!UUID.test(id))return json({error:'Informe no encontrado.'},404);
+  const key=prefix+id+'.json';const item=await env.BUCKET.get(key);if(!item)return json({error:'Informe no encontrado.'},404);
+  const job=await item.json();
+  if(job.status==='complete'||job.status==='failed')return json({id,status:job.status,error:'La investigación ya terminó.'},409);
+  if(job.status!=='cancelled'){try{await env.BUCKET.put(key,JSON.stringify({...job,status:'cancelled',stage:'Cancelada.',cancelledAt:new Date().toISOString()}))}catch{return json({error:'No se pudo cancelar la investigación.'},503)}}
+  aborters.get(id)?.abort();aborters.delete(id);
+  if(active.get(user)===id)active.delete(user);
+  return json({id,status:'cancelled'});
+ }
  if(request.method==='GET'){
   const id=url.pathname.split('/').pop();if(!/^[\da-f-]{36}$/.test(id))return json({error:'Informe no encontrado.'},404);
   const item=await env.BUCKET.get(prefix+id+'.json');if(!item)return json({error:'Informe no encontrado.'},404);
@@ -66,7 +80,10 @@ export async function researchAPI(request,env,ctx,fetcher=fetch){
  // Reserve before the first write so simultaneous requests cannot spend the same shared quota.
  const id=crypto.randomUUID();active.set(user,id);const key=prefix+id+'.json';const job={id,status:'running',stage:body.web===false?'Analizando los datos aportados…':'Buscando empresa, redes y casos internacionales…',createdAt:new Date().toISOString(),companyId:company.id};
  try{await env.BUCKET.put(key,JSON.stringify(job))}catch{active.delete(user);return json({error:'No se pudo iniciar la investigación.'},503)}
- const run=(async()=>{try{const report=await researchCompanyReport(company,env,fetcher,{web:body.web!==false});await env.BUCKET.put(key,JSON.stringify({...job,status:'complete',report:{...report,finance},finishedAt:new Date().toISOString()}));}catch(e){const safe=/^(NVIDIA |NVIDIA:|Tavily|Groq |La investigación|El informe|Hay un |La consulta)/.test(e.message)?e.message:'No se pudo completar la investigación. El informe anterior se conserva.';await env.BUCKET.put(key,JSON.stringify({...job,status:'failed',error:safe}));}finally{if(active.get(user)===id)active.delete(user)}})();
+ const controller=new AbortController();aborters.set(id,controller);
+ const abortable=(u,o={})=>fetcher(u,{...o,signal:o.signal&&AbortSignal.any?AbortSignal.any([o.signal,controller.signal]):controller.signal});
+ const cancelled=async()=>{if(controller.signal.aborted)return true;try{const cur=await env.BUCKET.get(key);return !!cur&&(await cur.json()).status==='cancelled'}catch{return false}};
+ const run=(async()=>{try{const report=await researchCompanyReport(company,env,abortable,{web:body.web!==false});if(await cancelled())return;await env.BUCKET.put(key,JSON.stringify({...job,status:'complete',report:{...report,finance},finishedAt:new Date().toISOString()}));}catch(e){if(await cancelled())return;const safe=/^(NVIDIA |NVIDIA:|Tavily|Groq |La investigación|El informe|Hay un |La consulta)/.test(e.message)?e.message:'No se pudo completar la investigación. El informe anterior se conserva.';await env.BUCKET.put(key,JSON.stringify({...job,status:'failed',error:safe}));}finally{aborters.delete(id);if(active.get(user)===id)active.delete(user)}})();
  ctx?.waitUntil?.(run.catch(()=>{}));
  return json({jobId:id,status:'running'},202);
 }

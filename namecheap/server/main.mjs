@@ -1,5 +1,6 @@
 import http from 'node:http';
 import path from 'node:path';
+import {randomBytes} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {AuthStore,digest,token,publicUser,clientAddress,sessionCookie,originAllowed,canonicalHost,relativeTarget,rejectOrigin} from './auth.mjs';
@@ -113,8 +114,9 @@ async function route(req,ip){
  if(!projectMethodAllowed(access,p,method))return json({error:'Tu acceso a Pulso es de sólo lectura.'},403);
  if(p==='/pulso'&&method==='GET'){
   let page;try{page=await readFile(path.join(pulsoUiDir,'index.html'),'utf8')}catch{return json({error:'Pulso no está compilado en este servidor.'},503)}
-  page=page.replace('<head>','<head><script src="/auth/pulso-session.js"></script>');
-  return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'self'; script-src 'self' 'nonce-${u.csrf}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`}})
+  const nonce=randomBytes(16).toString('base64');
+  page=page.replace('<head>',`<head><meta name="pulso-nonce" content="${nonce}"><script src="/auth/pulso-session.js"></script>`);
+  return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':`default-src 'self'; script-src 'self' 'nonce-${nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https://generativelanguage.googleapis.com; frame-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`}})
  }
  if(p==='/auth/pulso-session.js'&&method==='GET')return new Response('window.RIVECT='+JSON.stringify({id:u.id,csrf:u.csrf,access})+';\n'+await readFile(path.join(root,'public/pulso-session.js'),'utf8'),{headers:{'Content-Type':'text/javascript'}});
  // Binarios de la app React (fuentes, png): el Worker no los guarda, así que se sirven desde disco con lista blanca de nombres.

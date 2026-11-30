@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import type { Company, Workspace } from '@/data/types'
 import { emptyWorkspace } from '@/data/workspace'
 
@@ -10,7 +10,13 @@ import { ResearchPanel } from './ResearchPanel'
 import { footprintSummary } from './footprint'
 
 // Un trabajo en curso nunca responde: la prueba solo mira el estado de los controles.
-vi.mock('@/lib/api', () => ({ api: () => new Promise(() => {}) }))
+const apiMock = vi.hoisted(() => ({ fn: null as unknown as (path: string, init?: { method?: string }) => Promise<unknown> }))
+vi.mock('@/lib/api', () => ({
+  api: (path: string, init?: { method?: string }) => apiMock.fn(path, init),
+  ApiError: class ApiError extends Error {
+    status = 0
+  },
+}))
 
 function workspaceWith(companies: Company[]): Workspace {
   const base = emptyWorkspace()
@@ -30,6 +36,7 @@ const company: Company = {
 
 beforeEach(() => {
   store.dispatch = vi.fn()
+  apiMock.fn = () => new Promise(() => {})
   setRIVECT(undefined)
 })
 
@@ -109,5 +116,26 @@ describe('Investigación: trabajo con IA', () => {
     for (const link of external) expect(link.getAttribute('rel')).toBe('noopener noreferrer')
     expect(document.querySelector('a[href^="javascript:"]')).toBeNull()
     expect(screen.getByText('Informe con fuentes')).toBeTruthy()
+  })
+})
+
+describe('Investigación: cancelar', () => {
+  it('Cancelar llama al servidor y recién después limpia el trabajo', async () => {
+    const calls: string[] = []
+    apiMock.fn = (path, init) => {
+      if (init?.method === 'POST') {
+        calls.push(path)
+        return Promise.resolve({ data: { id: 'job-1', status: 'cancelled' }, etag: null, status: 200 })
+      }
+      return new Promise(() => {})
+    }
+    store.state = workspaceWith([{ ...company, aiJob: 'job-1' }])
+    render(<ResearchPanel companyId="a" />)
+
+    fireEvent.click(screen.getByText('Cancelar investigación'))
+
+    await waitFor(() => expect(store.dispatch).toHaveBeenCalledWith({ type: 'company/job', id: 'a', jobId: null }))
+    expect(calls).toEqual(['/api/ai/research/job-1/cancel'])
+    expect(screen.getByRole('status').textContent).toContain('Investigación cancelada')
   })
 })

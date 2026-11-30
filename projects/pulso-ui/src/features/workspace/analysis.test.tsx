@@ -1,6 +1,6 @@
 import { useReducer, type ReactNode } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import type { Company, Workspace } from '@/data/types'
 import { emptyWorkspace, reduce, type Action } from '@/data/workspace'
 
@@ -15,13 +15,15 @@ vi.mock('@/data/store', () => ({ usePulso: () => store.current }))
 import { AnalysisPanel } from './AnalysisPanel'
 import { PilotPanel } from './PilotPanel'
 import { ReportsPanel } from './ReportsPanel'
+import type { EvidenceRecord, Report } from '@/data/types'
 
 const company: Company = { id: 'a', name: 'Panadería Sol', pipeline: 'Investigando' }
 
 // La UI se construye en cada render: si fuera el mismo elemento, React no volvería a pintar las vistas tras un despacho.
-function Harness({ ui }: { ui: () => ReactNode }) {
+function Harness({ ui, seed }: { ui: () => ReactNode; seed?: (w: Workspace) => Workspace }) {
   const base = emptyWorkspace()
-  const initial: Workspace = { ...base, portfolio: { ...base.portfolio, companies: [company] } }
+  const raw: Workspace = { ...base, portfolio: { ...base.portfolio, companies: [company] } }
+  const initial = seed ? seed(raw) : raw
   const [state, rawDispatch] = useReducer(reduce, initial)
   store.current = {
     state,
@@ -132,5 +134,64 @@ describe('PilotPanel', () => {
       pilot: { reference: 'Pedido real del 12/11', before: '10', after: '4', validated: true },
     })
     expect(screen.getByText('6 min')).toBeTruthy()
+  })
+})
+
+const rec = (over: Partial<EvidenceRecord>): EvidenceRecord =>
+  ({ id: 'e1', companyId: 'a', title: 'Pedidos por WhatsApp', body: 'Se cargan a mano.', source: 'Entrevista', date: '2026-01-01', type: 'hecho', reviewed: true, ...over }) as EvidenceRecord
+
+describe('Proponer análisis con IA', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('sin casos ni evidencia el botón está deshabilitado y dice por qué', () => {
+    render(<Harness ui={() => <AnalysisPanel companyId="a" />} />)
+    expect((screen.getByRole('button', { name: 'Proponer análisis con los casos seleccionados' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByText(/Marcá al menos un caso/)).toBeTruthy()
+  })
+
+  it('muestra el borrador y «Cargar en el formulario» rellena sin guardar', async () => {
+    const result = {
+      problem: 'Problema IA', similarities: 'Sim IA', differences: 'Dif IA', hypothesis: 'Hip IA',
+      missing: 'Falta IA', alternatives: 'Alt IA', next: 'Sig IA', caseIds: ['c1'],
+      citations: [{ recordId: 'e1', quote: 'Se cargan a mano' }],
+    }
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ result }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <Harness
+        seed={(w) => ({ ...w, evidence: { ...w.evidence, evidence: [rec({})], cases: [rec({ id: 'c1', companyId: undefined, title: 'Caso Y' })] } })}
+        ui={() => <AnalysisPanel companyId="a" />}
+      />,
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Proponer análisis con los casos seleccionados' }))
+    await screen.findByText('Borrador propuesto · no guardado')
+    const body = JSON.parse((fetchMock.mock.calls[0] as unknown as [string, { body: string }])[1].body)
+    expect(body.mode).toBe('relate')
+    expect(body.records.map((r: { kind: string }) => r.kind)).toEqual(['evidence'])
+    expect(store.dispatched.some((a) => a.type === 'analysis/save')).toBe(false)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cargar en el formulario para revisar' }))
+    await waitFor(() => expect((screen.getByLabelText('Hipótesis de mejora (sin puntajes)') as HTMLTextAreaElement).value).toBe('Hip IA'))
+    expect((screen.getByLabelText('Problema observado') as HTMLTextAreaElement).value).toContain('Problema IA')
+    expect((screen.getByLabelText('Problema observado') as HTMLTextAreaElement).value).toContain('Referencias propuestas por IA')
+    expect(store.dispatched.some((a) => a.type === 'analysis/save')).toBe(false)
+  })
+})
+
+describe('Versión del informe y piloto', () => {
+  it('cambiar la versión elegida cambia el estado del piloto', () => {
+    const mk = (id: string, ready: boolean, at: string): Report =>
+      ({ id, companyId: 'a', companyName: 'Panadería Sol', createdAt: at, facts: [], hypotheses: [], cases: [], analysis: { ...EMPTY, caseIds: [] }, missing: [], pilot: null, ready }) as unknown as Report
+    const EMPTY = { problem: '', similarities: '', differences: '', hypothesis: '', missing: '', alternatives: '', next: '' }
+    const seed = (w: Workspace): Workspace => ({ ...w, evidence: { ...w.evidence, reports: [mk('r1', true, '2026-01-01T10:00:00Z'), mk('r2', false, '2026-01-02T10:00:00Z')] } })
+    const Both = ({ id }: { id?: string }) => <PilotPanel companyId="a" reportId={id} />
+    const { rerender } = render(<Harness seed={seed} ui={() => <Both />} />)
+    const checks = () => Array.from(document.querySelectorAll('section[aria-labelledby="pilot-status-title"] li')).map((li) => li.textContent)
+    const latest = checks()
+    expect(latest.length).toBeGreaterThan(0)
+    rerender(<Harness seed={seed} ui={() => <Both id="r1" />} />)
+    expect(checks()).not.toEqual(latest)
+    rerender(<Harness seed={seed} ui={() => <Both id="no-existe" />} />)
+    expect(checks()).toEqual(latest)
   })
 })

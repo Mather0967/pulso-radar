@@ -10,10 +10,15 @@ import { EMPTY_ANALYSIS, nativeFieldClass } from './fields'
 import { downloadFile, reportToHtml } from './reportHtml'
 
 /** Informes con versiones: cada emisión guarda copia de evidencia, casos y análisis (makeReport). */
-export function ReportsPanel({ company }: { company: Company }) {
+export function ReportsPanel({ company, reportId, onSelectReport }: { company: Company; reportId?: string; onSelectReport?: (id: string) => void }) {
   const { state, dispatch } = usePulso()
   const { canEdit } = useAccess()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [localId, setLocalId] = useState<string | null>(null)
+  const selectedId = reportId ?? localId
+  const setSelectedId = (id: string) => {
+    setLocalId(id)
+    onSelectReport?.(id)
+  }
   const reports = state.evidence.reports.filter((r) => r.companyId === company.id)
   const selected: Report | null = reports.find((r) => r.id === selectedId) ?? reports[reports.length - 1] ?? null
 

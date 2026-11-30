@@ -18,7 +18,7 @@ const EMPTY_PILOT: Pilot = { reference: '', before: '', after: '', measurement: 
 type PilotStatus = { checks: [string, boolean][]; saved: number | null; closed: boolean }
 
 /** Medición del piloto por empresa y criterios de cierre V1 (misma lógica que la pestaña Piloto de workspace.mjs). */
-export function PilotPanel({ companyId }: { companyId: string }) {
+export function PilotPanel({ companyId, reportId }: { companyId: string; reportId?: string }) {
   const { state, dispatch } = usePulso()
   const { canEdit } = useAccess()
   const company = state.portfolio.companies.find((c) => c.id === companyId)
@@ -27,9 +27,10 @@ export function PilotPanel({ companyId }: { companyId: string }) {
 
   if (!company) return null
 
-  // El informe más reciente cuenta como vigente solo si sigue igual al análisis y al piloto guardados.
+  // El informe elegido (por defecto, el más reciente) cuenta como vigente solo si sigue igual al análisis y al piloto guardados.
   const analysis: Analysis = state.evidence.analyses[companyId] ?? (EMPTY_ANALYSIS as Analysis)
-  const last = state.evidence.reports.filter((r) => r.companyId === companyId).at(-1) as Report | undefined
+  const companyReports = state.evidence.reports.filter((r) => r.companyId === companyId) as Report[]
+  const last = companyReports.find((r) => r.id === reportId) ?? companyReports.at(-1)
   const current = last
     ? { ...last, ready: last.ready && reportIsCurrent(last, { company, evidence: state.evidence.evidence, cases: state.evidence.cases, analysis, pilot }) }
     : null

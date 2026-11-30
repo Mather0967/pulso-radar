@@ -15,7 +15,10 @@ import { financeOf } from '@/features/benchmark/finance'
 import { downloadText } from './download'
 import { footprintSummary } from './footprint'
 import {
+  CANCELLED_MESSAGE,
+  CANCELLING_MESSAGE,
   CancelledError,
+  cancelResearchJob,
   PENDING_MESSAGE,
   READY_MESSAGE,
   pollResearchJob,
@@ -53,6 +56,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
 
   const [notice, setNotice] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
+  const [cancelling, setCancelling] = useState(false)
 
   const jobId = company?.aiJob
   const busy = starting || Boolean(jobId)
@@ -66,6 +70,9 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
         if (outcome.kind === 'complete') {
           dispatch({ type: 'company/report', id: companyId, report: outcome.report })
           setNotice(READY_MESSAGE)
+        } else if (outcome.kind === 'cancelled') {
+          dispatch({ type: 'company/job', id: companyId, jobId: null })
+          setNotice(CANCELLED_MESSAGE)
         } else if (outcome.kind === 'failed') {
           dispatch({ type: 'company/job', id: companyId, jobId: null })
           setNotice(outcome.error)
@@ -136,10 +143,28 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
     }
   }
 
-  function cancelTracking() {
-    if (!company) return
-    dispatch({ type: 'company/job', id: company.id, jobId: null })
-    setNotice('Seguimiento cancelado. El servidor puede terminar la búsqueda, pero Pulso ya no la consulta.')
+  async function cancelTracking() {
+    if (!company || !jobId || cancelling) return
+    const id = company.id
+    setCancelling(true)
+    setNotice(CANCELLING_MESSAGE)
+    try {
+      const outcome = await cancelResearchJob(jobId)
+      if (outcome.kind === 'complete') {
+        dispatch({ type: 'company/report', id, report: outcome.report })
+        setNotice(READY_MESSAGE)
+      } else if (outcome.kind === 'failed') {
+        dispatch({ type: 'company/job', id, jobId: null })
+        setNotice(outcome.error)
+      } else {
+        dispatch({ type: 'company/job', id, jobId: null })
+        setNotice(CANCELLED_MESSAGE)
+      }
+    } catch (error) {
+      setNotice(message(error))
+    } finally {
+      setCancelling(false)
+    }
   }
 
   function exportReport() {
@@ -300,8 +325,8 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
               Analizar datos aportados
             </Button>
             {busy && (
-              <Button type="button" variant="ghost" className="min-h-11" onClick={cancelTracking}>
-                Cancelar seguimiento
+              <Button type="button" variant="ghost" className="min-h-11" disabled={cancelling} onClick={cancelTracking}>
+                {cancelling ? 'Cancelando…' : 'Cancelar investigación'}
               </Button>
             )}
             {report && (

@@ -15,6 +15,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { CompanyBar } from '@/features/companies/CompanyBar'
 import { LabFrame } from './LabFrame'
 import { download, labBackupJSON, messageOf, parseLabBackup } from './labFiles'
 
@@ -25,7 +26,8 @@ export default function LabsView() {
   const { state, dispatch } = usePulso()
   const { canEdit } = useAccess()
   const { companyId } = useRoute()
-  const labs = state.portfolio.labs
+  const allLabs = state.portfolio.labs
+  const labs = companyId ? allLabs.filter((l) => l.companyId === companyId) : allLabs
   const company = state.portfolio.companies.find((c) => c.id === companyId)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -40,7 +42,7 @@ export default function LabsView() {
 
   // Laboratorio abierto: el elegido, o el de la empresa activa, o el primero.
   const lab: Lab | null =
-    labs.find((l) => l.id === selectedId) ?? labs.find((l) => l.companyId === companyId) ?? labs[0] ?? null
+    labs.find((l) => l.id === selectedId) ?? labs[0] ?? null
 
   const selectLab = (id: string) => {
     setSelectedId(id)
@@ -83,7 +85,7 @@ export default function LabsView() {
   const onCreate = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!canEdit) return
-    if (labs.length >= LIMITS.labs) return toast(`Límite de ${LIMITS.labs} laboratorios. Exportá antes de archivar.`)
+    if (allLabs.length >= LIMITS.labs) return toast(`Límite de ${LIMITS.labs} laboratorios. Exportá antes de archivar.`)
     const form = new FormData(e.currentTarget)
     const title = String(form.get('title') ?? '').trim()
     if (!title) return
@@ -152,6 +154,8 @@ export default function LabsView() {
           Datos aislados · Exportable
         </span>
       </div>
+
+      <CompanyBar view="labs" companyId={companyId} allowAll />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
         <aside className="flex flex-col gap-6">
