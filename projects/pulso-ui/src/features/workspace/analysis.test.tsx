@@ -15,6 +15,7 @@ vi.mock('@/data/store', () => ({ usePulso: () => store.current }))
 import { AnalysisPanel } from './AnalysisPanel'
 import { PilotPanel } from './PilotPanel'
 import { ReportsPanel } from './ReportsPanel'
+import { makeReport } from '@pulso-core/evidence.mjs'
 import type { EvidenceRecord, Report } from '@/data/types'
 
 const company: Company = { id: 'a', name: 'Panadería Sol', pipeline: 'Investigando' }
@@ -180,10 +181,15 @@ describe('Proponer análisis con IA', () => {
 
 describe('Versión del informe y piloto', () => {
   it('cambiar la versión elegida cambia el estado del piloto', () => {
-    const mk = (id: string, ready: boolean, at: string): Report =>
-      ({ id, companyId: 'a', companyName: 'Panadería Sol', createdAt: at, facts: [], hypotheses: [], cases: [], analysis: { ...EMPTY, caseIds: [] }, missing: [], pilot: null, ready }) as unknown as Report
-    const EMPTY = { problem: '', similarities: '', differences: '', hypothesis: '', missing: '', alternatives: '', next: '' }
-    const seed = (w: Workspace): Workspace => ({ ...w, evidence: { ...w.evidence, reports: [mk('r1', true, '2026-01-01T10:00:00Z'), mk('r2', false, '2026-01-02T10:00:00Z')] } })
+    const today = new Date().toISOString().slice(0, 10)
+    const full = { problem: 'p', similarities: 's', differences: 'd', hypothesis: 'h', missing: 'm', alternatives: 'a', next: 'n', caseIds: ['c1'] }
+    const seed = (w: Workspace): Workspace => {
+      const evidence = [rec({ date: today })]
+      const cases = [rec({ id: 'c1', companyId: undefined, date: today })]
+      const ready = makeReport({ company, evidence, cases, analysis: full, pilot: null }) as Report
+      const draft = { ...ready, id: 'r2', createdAt: '2999-01-01T00:00:00.000Z', ready: false }
+      return { ...w, evidence: { ...w.evidence, evidence, cases, analyses: { a: full }, reports: [{ ...ready, id: 'r1' }, draft] } }
+    }
     const Both = ({ id }: { id?: string }) => <PilotPanel companyId="a" reportId={id} />
     const { rerender } = render(<Harness seed={seed} ui={() => <Both />} />)
     const checks = () => Array.from(document.querySelectorAll('section[aria-labelledby="pilot-status-title"] li')).map((li) => li.textContent)
