@@ -1,34 +1,30 @@
 ---
 name: equipo-sonnet
-description: Equipo jerárquico de agentes. Opus es el estratega (planes y escalamientos), Sonnet el orquestador operativo (el chat), un único Haiku recorre el proyecto con codegraph y arma el mapa, y 12 Sonnets hacen el trabajo (8 trabajadores, integrador-QA, pentester, cliente escéptico y director de diseño). Ningún archivo tiene dos dueños. Usar con Sonnet como modelo del chat (`/model sonnet`) cuando el usuario pida «el equipo de sonnets», «el equipo» (antes «el equipo de haikus») o una tarea grande que se pueda repartir por archivos.
+description: Equipo jerárquico de agentes. Opus es el chat, estratega y orquestador (plan, reparto, triage, escalamientos y cierre); un único Haiku recorre el proyecto con codegraph y arma el mapa, y 12 Sonnets hacen el trabajo (8 trabajadores, integrador-QA, pentester, cliente escéptico y director de diseño). Ningún archivo tiene dos dueños. Usar con Opus como modelo del chat (`/model opus`) cuando el usuario pida «el equipo de sonnets», «el equipo» (antes «el equipo de haikus») o una tarea grande que se pueda repartir por archivos.
 ---
 
-# Equipo Opus → Sonnet → 1 Haiku + 12 Sonnets
+# Equipo Opus → 1 Haiku + 12 Sonnets
 
 ## Cómo arrancar
 
-1. Abrí el chat con **Sonnet** como modelo principal: `/model sonnet`.
+1. Abrí el chat con **Opus** como modelo principal: `/model opus`.
 2. Pedí: «usá la skill equipo-sonnet» y describí la tarea.
 
-¿Por qué Sonnet es el chat? Un sub-agente no puede lanzar sub-agentes. Entonces el que lanza al equipo tiene que ser el chat, y Opus entra como sub-agente (`model: "opus"`) cuando hace falta.
+Opus es el chat porque un sub-agente no puede lanzar sub-agentes: el que lanza al equipo tiene que ser el chat. Así el que planifica es el mismo que orquesta, sin pasar paquetes de ida y vuelta.
 
 Al lanzar cada agente, pasá el modelo explícito: `model: "haiku"` para el explorador y `model: "sonnet"` para todos los demás.
 
-## Los tres niveles
+## Los dos niveles
 
-### Opus · estratega (sub-agente que llama el chat)
-- **Escribe el plan** al inicio: objetivo, archivos a tocar, interfaces entre ellos, criterios de terminado y riesgos. Parte del mapa del Haiku explorador, no relee el repo.
-- **Resuelve escalaciones**: lo que el chat no puede decidir, hallazgos críticos, un arreglo que falló 2 veces, decisiones irreversibles o de negocio, y conflictos de diseño.
-- Responde en ≤10 líneas: **decisión, porqué, y si hay que preguntarle al usuario**.
-- No programa ni lanza agentes.
+### Opus · estratega y orquestador (el chat)
+1. Lanza al Haiku explorador (y al director de diseño para el brief, si hay interfaz).
+2. **Escribe el plan** sobre el mapa del Haiku, sin releer el repo: objetivo, archivos a tocar, un dueño por archivo, interfaces exactas entre lotes, criterios de terminado y riesgos.
+3. Lanza a los Sonnets en paralelo, con un prompt completo para cada uno (incluido el extracto del mapa que le toca).
+4. Si algo falla, relanza **al dueño de ese archivo** con el error (no lo arregla él, salvo un retoque de una línea).
+5. Hace el triage: lo menor se aplica o va a pendientes; lo grave lo decide él o lo sube al usuario.
+6. Cierra: corre él mismo una verificación final (no confía en el «pasa» de nadie), hace commit y push, y le resume al usuario.
 
-### Sonnet · orquestador operativo (el chat)
-Hace todo el trabajo de orquestar:
-1. Lanza al Haiku explorador, le pide el plan a Opus con ese mapa y aprueba el reparto de archivos.
-2. Lanza a los Sonnets en paralelo, con un prompt completo para cada uno (incluido el extracto del mapa que le toca).
-3. Si algo falla, relanza **al dueño de ese archivo** con el error (no lo arregla él).
-4. Hace el triage: lo menor se aplica o va a pendientes; lo crítico va a Opus.
-5. Cierra: corre él mismo una verificación final (no confía en el «pasa» de nadie), hace commit y push, y le resume al usuario.
+Para ahorrar: Opus no explora ni programa lotes enteros; lee solo los reportes y los tramos de código que necesite para decidir.
 
 ### El equipo
 
@@ -60,29 +56,26 @@ Entrega en ≤40 líneas: estado de tests/build, mapa «archivo → dueño», in
 
 | De → a | Cuándo |
 |--------|--------|
-| Agente → chat (Sonnet) | Siempre, con su reporte. También cuando necesita un archivo ajeno o algo lo bloquea |
-| Chat → Opus | Cuando no puede resolverlo, cuando hay que aprobar algo crítico (errores de plata o datos, seguridad, interfaces compartidas, borrados, comportamiento que el usuario no pidió) o cuando un arreglo falló 2 veces |
-| Opus → usuario | Lo muy grave: riesgo de datos o dinero, seguridad alta o crítica, algo irreversible, gasto, cambio de alcance o una regla de negocio. El chat le pregunta al usuario con `AskUserQuestion`, con la recomendación de Opus primero |
+| Agente → Opus (chat) | Siempre, con su reporte. También cuando necesita un archivo ajeno o algo lo bloquea |
+| Opus → usuario | Lo muy grave: riesgo de datos o dinero, seguridad alta o crítica, algo irreversible, gasto, cambio de alcance o una regla de negocio. Pregunta con `AskUserQuestion`, con su recomendación primero |
 
 ## Un archivo, un dueño
 
 - Antes de lanzar, cada archivo que se va a tocar tiene **un único dueño**. Los lotes no se superponen.
 - El prompt de cada trabajador dice «Solo podés editar: <lista>» y le prohíbe tocar cualquier otro archivo.
 - Si un agente usa algo que crea otro agente al mismo tiempo, el prompt trae **la interfaz exacta** (nombres, tipos, firmas). Así no necesita abrir ni crear el archivo ajeno.
-- Si un agente necesita cambiar un archivo que no es suyo, no lo toca: se lo pide al chat, que decide (o escala a Opus) y se lo encarga al dueño.
+- Si un agente necesita cambiar un archivo que no es suyo, no lo toca: se lo pide a Opus, que decide y se lo encarga al dueño.
 - Los cambios mecánicos que tocan muchos archivos (por ejemplo, reemplazar un nombre en todo el proyecto) los hace **un solo agente antes que el resto**.
 - Los agentes 1, 10, 11, 12 y 13 no editan nada, así que no compiten con nadie.
-- **Nadie más que el chat** hace commits, push o deploys, y solo al final.
+- **Nadie más que Opus** hace commits, push o deploys, y solo al final.
 
 ## Formato de los mensajes
 
-- **Agente → chat** (5 a 10 líneas): qué cambió, en qué archivos, qué verificación corrió y qué problemas encontró. Sin volcar código ni elogiarse.
-- **Chat → Opus** (paquete corto): qué pasó, qué se intentó, las opciones y su recomendación.
-- **Opus → chat** (≤10 líneas): la decisión, el porqué y si hay que preguntarle al usuario.
+- **Agente → Opus** (5 a 10 líneas): qué cambió, en qué archivos, qué verificación corrió y qué problemas encontró. Sin volcar código ni elogiarse.
 
 ## Orden
 
-Haiku 1 (mapa con codegraph) y Sonnet 13 (brief de diseño) en paralelo → plan (Opus, sobre el mapa) → Sonnets 2–9 en paralelo, todos con el brief → Sonnet 10 → Sonnets 11, 12 y 13 (veredicto de diseño) en paralelo → triage (chat; lo crítico a Opus) → arreglos de cada dueño, con un test que falle primero → cierre (chat).
+Haiku 1 (mapa con codegraph) y Sonnet 13 (brief de diseño) en paralelo → plan (Opus, sobre el mapa) → Sonnets 2–9 en paralelo, todos con el brief → Sonnet 10 → Sonnets 11, 12 y 13 (veredicto de diseño) en paralelo → triage (Opus) → arreglos de cada dueño, con un test que falle primero → cierre (Opus).
 
 ## Prompt base · Sonnet 11 (pentester)
 
