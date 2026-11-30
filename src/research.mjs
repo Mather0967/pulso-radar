@@ -59,11 +59,17 @@ export async function researchAPI(request,env,ctx,fetcher=fetch){
   if(request.method!=='POST')return json({error:'Método no admitido.'},405);
   const id=cancelMatch[1];if(!UUID.test(id))return json({error:'Informe no encontrado.'},404);
   const key=prefix+id+'.json';const item=await env.BUCKET.get(key);if(!item)return json({error:'Informe no encontrado.'},404);
-  const job=await item.json();
-  if(job.status==='complete'||job.status==='failed')return json({id,status:job.status,error:'La investigación ya terminó.'},409);
-  if(job.status!=='cancelled'){try{await env.BUCKET.put(key,JSON.stringify({...job,status:'cancelled',stage:'Cancelada.',cancelledAt:new Date().toISOString()}))}catch{return json({error:'No se pudo cancelar la investigación.'},503)}}
-  aborters.get(id)?.abort();aborters.delete(id);
-  if(active.get(user)===id)active.delete(user);
+  let cur=item;
+  for(let n=0;n<3;n++){
+   const job=await cur.json();
+   if(job.status==='complete'||job.status==='failed')return json({id,status:job.status,error:'La investigación ya terminó.'},409);
+   if(job.status==='cancelled')break;
+   let saved;try{saved=await env.BUCKET.put(key,JSON.stringify({...job,status:'cancelled',stage:'Cancelada.',cancelledAt:new Date().toISOString()}),{onlyIf:{etagMatches:cur.etag}})}catch{return json({error:'No se pudo cancelar la investigación.'},503)}
+   if(saved){break}
+   cur=await env.BUCKET.get(key);if(!cur)return json({error:'Informe no encontrado.'},404);
+   if(n===2)return json({error:'No se pudo cancelar la investigación.'},503);
+  }
+  aborters.get(id)?.abort();
   return json({id,status:'cancelled'});
  }
  if(request.method==='GET'){
@@ -82,8 +88,8 @@ export async function researchAPI(request,env,ctx,fetcher=fetch){
  try{await env.BUCKET.put(key,JSON.stringify(job))}catch{active.delete(user);return json({error:'No se pudo iniciar la investigación.'},503)}
  const controller=new AbortController();aborters.set(id,controller);
  const abortable=(u,o={})=>fetcher(u,{...o,signal:o.signal&&AbortSignal.any?AbortSignal.any([o.signal,controller.signal]):controller.signal});
- const cancelled=async()=>{if(controller.signal.aborted)return true;try{const cur=await env.BUCKET.get(key);return !!cur&&(await cur.json()).status==='cancelled'}catch{return false}};
- const run=(async()=>{try{const report=await researchCompanyReport(company,env,abortable,{web:body.web!==false});if(await cancelled())return;await env.BUCKET.put(key,JSON.stringify({...job,status:'complete',report:{...report,finance},finishedAt:new Date().toISOString()}));}catch(e){if(await cancelled())return;const safe=/^(NVIDIA |NVIDIA:|Tavily|Groq |La investigación|El informe|Hay un |La consulta)/.test(e.message)?e.message:'No se pudo completar la investigación. El informe anterior se conserva.';await env.BUCKET.put(key,JSON.stringify({...job,status:'failed',error:safe}));}finally{aborters.delete(id);if(active.get(user)===id)active.delete(user)}})();
+ const finish=async value=>{try{const cur=await env.BUCKET.get(key);if(!cur)return;if((await cur.json()).status!=='running')return;await env.BUCKET.put(key,JSON.stringify(value),{onlyIf:{etagMatches:cur.etag}})}catch{}};
+ const run=(async()=>{try{const report=await researchCompanyReport(company,env,abortable,{web:body.web!==false});if(controller.signal.aborted)return;await finish({...job,status:'complete',report:{...report,finance},finishedAt:new Date().toISOString()});}catch(e){if(controller.signal.aborted)return;const safe=/^(NVIDIA |NVIDIA:|Tavily|Groq |La investigación|El informe|Hay un |La consulta)/.test(e.message)?e.message:'No se pudo completar la investigación. El informe anterior se conserva.';await finish({...job,status:'failed',error:safe});}finally{aborters.delete(id);if(active.get(user)===id)active.delete(user)}})();
  ctx?.waitUntil?.(run.catch(()=>{}));
  return json({jobId:id,status:'running'},202);
 }

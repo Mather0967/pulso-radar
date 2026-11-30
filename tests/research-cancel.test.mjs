@@ -28,8 +28,19 @@ test('cancelar un trabajo propio responde 200 y el run no lo pisa',async()=>{
   await Promise.all(s.pending.map(p=>p.catch(()=>{})));await wait(400);
   const g=await (await researchAPI(req('GET',`/api/ai/research/${id}`,'u1'),s.env,s.ctx,s.fetcher)).json();
   assert.equal(g.status,'cancelled');assert.ok(g.cancelledAt);assert.ok(s.wasAborted());
+  await Promise.all(s.pending.map(p=>p.catch(()=>{})));
   const again=await researchAPI(req('POST','/api/ai/research','u1',{company:{name:'Otra'}}),s.env,s.ctx,s.fetcher);
   assert.equal(again.status,202);
+ }finally{await Promise.all(s.pending.map(p=>p.catch(()=>{})));await rm(s.dir,{recursive:true,force:true})}
+});
+test('el cupo se libera recién cuando el run termina, no al cancelar',async()=>{
+ const s=await setup();try{
+  const slow=()=>new Promise(r=>setTimeout(()=>r(Response.json({results:[]})),250));
+  const id=(await (await researchAPI(req('POST','/api/ai/research','u1',{company:{name:'Sol'}}),s.env,s.ctx,slow)).json()).jobId;
+  assert.equal((await researchAPI(req('POST',`/api/ai/research/${id}/cancel`,'u1'),s.env,s.ctx,slow)).status,200);
+  assert.equal((await researchAPI(req('POST','/api/ai/research','u1',{company:{name:'Otra'}}),s.env,s.ctx,slow)).status,409);
+  await Promise.all(s.pending.map(p=>p.catch(()=>{})));
+  assert.equal((await (await researchAPI(req('GET',`/api/ai/research/${id}`,'u1'),s.env,s.ctx,slow)).json()).status,'cancelled');
  }finally{await Promise.all(s.pending.map(p=>p.catch(()=>{})));await rm(s.dir,{recursive:true,force:true})}
 });
 test('cancelar el trabajo de otro usuario o inexistente da 404',async()=>{
@@ -39,6 +50,17 @@ test('cancelar el trabajo de otro usuario o inexistente da 404',async()=>{
   assert.equal((await researchAPI(req('POST',`/api/ai/research/${crypto.randomUUID()}/cancel`,'u1'),s.env,s.ctx,s.fetcher)).status,404);
   assert.equal((await researchAPI(req('POST','/api/ai/research/xx/cancel','u1'),s.env,s.ctx,s.fetcher)).status,404);
  }finally{await Promise.all(s.pending.map(p=>p.catch(()=>{})));await rm(s.dir,{recursive:true,force:true})}
+});
+test('un cancel no pisa un informe que se completó entre la lectura y la escritura',async()=>{
+ const s=await setup();try{
+  const id=crypto.randomUUID(),key=`research/u1/${id}.json`;
+  await s.env.BUCKET.put(key,JSON.stringify({id,status:'running',createdAt:new Date().toISOString()}));
+  const real=s.env.BUCKET;let raced=false;
+  s.env.BUCKET={get:k=>real.get(k),put:async(k,v,o)=>{if(!raced){raced=true;await real.put(k,JSON.stringify({id,status:'complete',createdAt:new Date().toISOString()}))}return real.put(k,v,o)}};
+  const r=await researchAPI(req('POST',`/api/ai/research/${id}/cancel`,'u1'),s.env,s.ctx,s.fetcher);
+  assert.equal(r.status,409);assert.equal((await r.json()).status,'complete');
+  assert.equal((await (await real.get(key)).json()).status,'complete');
+ }finally{await rm(s.dir,{recursive:true,force:true})}
 });
 test('cancelar un trabajo ya terminado da 409',async()=>{
  const s=await setup();try{

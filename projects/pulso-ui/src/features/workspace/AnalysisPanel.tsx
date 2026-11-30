@@ -2,12 +2,12 @@ import { useRef, useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { usePulso } from '@/data/store'
 import type { Analysis, EvidenceRecord } from '@/data/types'
 import { useAccess } from '@/lib/access'
+import { useGeminiKey, friendlyAiError } from '@/lib/geminiKey'
 import { alertsFor } from '@pulso-core/evidence.mjs'
 import { EMPTY_ANALYSIS } from './fields'
 
@@ -44,7 +44,7 @@ export function AnalysisPanel({ companyId }: { companyId: string }) {
   const analysis: Analysis = state.evidence.analyses[companyId] ?? (EMPTY_ANALYSIS as Analysis)
   const [caseIds, setCaseIds] = useState<string[]>(analysis.caseIds ?? [])
   const formRef = useRef<HTMLFormElement>(null)
-  const [apiKey, setApiKey] = useState('')
+  const [apiKey] = useGeminiKey()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -111,7 +111,7 @@ export function AnalysisPanel({ companyId }: { companyId: string }) {
         err instanceof Error && err.name === 'TimeoutError'
           ? 'La consulta demoró demasiado. Tus registros siguen guardados.'
           : err instanceof Error && err.message
-            ? err.message
+            ? friendlyAiError(err.message)
             : 'No se pudo consultar a la IA.',
       )
     } finally {
@@ -202,18 +202,9 @@ export function AnalysisPanel({ companyId }: { companyId: string }) {
             <p className="text-caption text-ink-2">
               Al ejecutar se envían al proveedor de IA los textos de la evidencia de esta empresa y los casos marcados. La IA propone; no guarda nada sola.
             </p>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="analysis-ai-key">Clave de Gemini (temporal)</Label>
-              <Input
-                id="analysis-ai-key"
-                type="password"
-                autoComplete="off"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                placeholder="Opcional si el servidor ya tiene conexión"
-              />
-              <p className="text-caption text-ink-2">Vive solo en esta pantalla: no se guarda y se pierde al recargar.</p>
-            </div>
+            <p id="analysis-ai-key-state" className="text-caption text-ink-2">
+              {apiKey ? 'Clave de Gemini lista.' : 'Si el servidor no tiene IA propia, pegá la clave de Gemini en la pestaña Evidencia, en «Consultar el conocimiento guardado», o en Asistente IA.'}
+            </p>
             <div className="flex flex-col items-start gap-2">
               <Button type="button" variant="secondary" data-assist="relate" disabled={busy || !!disabledReason} onClick={() => void propose()}>
                 Proponer análisis con los casos seleccionados
@@ -283,7 +274,7 @@ export function AnalysisPanel({ companyId }: { companyId: string }) {
                 </div>
               ))
             ) : (
-              <p className="text-caption text-ink-2">Agregá casos en Biblioteca.</p>
+              <p className="text-caption text-ink-2">Todavía no hay casos. Cargalos en la pestaña «Casos» del expediente.</p>
             )}
           </fieldset>
 

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import type { Company, Workspace } from '@/data/types'
 import { emptyWorkspace } from '@/data/workspace'
+import { clearGeminiKey } from '@/lib/geminiKey'
 
 const mocks = vi.hoisted(() => ({
   api: vi.fn(),
@@ -47,6 +48,7 @@ function setup(serverConfigured = false) {
 
 describe('AgentView', () => {
   beforeEach(() => {
+    clearGeminiKey()
     mocks.api.mockReset()
     mocks.state = { ...emptyWorkspace(), portfolio: { ...emptyWorkspace().portfolio, companies: [company] } }
     window.history.replaceState(null, '', '#/agent')

@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { usePulso } from '@/data/store'
 import { api } from '@/lib/api'
 import { useAccess } from '@/lib/access'
+import { useGeminiKey } from '@/lib/geminiKey'
 import { useRoute } from '@/app/routes'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,7 +37,7 @@ export default function AgentView() {
   const selectedId = companyId ?? active[0]?.id ?? null
   const company = active.find((c) => c.id === selectedId) ?? null
 
-  const [geminiKey, setGeminiKey] = useState('')
+  const [geminiKey, setGeminiKey] = useGeminiKey()
   const keyReady = isGeminiKeyReady(geminiKey)
   const [ai, setAi] = useState<{ status: AiStatus | null; failed: boolean }>({ status: null, failed: false })
   const serverReady = !!ai.status?.configured

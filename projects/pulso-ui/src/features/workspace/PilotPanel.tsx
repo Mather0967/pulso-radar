@@ -9,7 +9,8 @@ import { usePulso } from '@/data/store'
 import type { Analysis, Pilot, Report } from '@/data/types'
 import { useAccess } from '@/lib/access'
 import { pilotStatus, reportIsCurrent } from '@pulso-core/evidence.mjs'
-import { EMPTY_ANALYSIS } from './fields'
+import { EMPTY_ANALYSIS, nativeFieldClass } from './fields'
+import { versionLabel } from './ReportsPanel'
 
 const TEXT_MAX_CHARS = 12_000
 
@@ -17,8 +18,8 @@ const EMPTY_PILOT: Pilot = { reference: '', before: '', after: '', measurement: 
 
 type PilotStatus = { checks: [string, boolean][]; saved: number | null; closed: boolean }
 
-/** Medición del piloto por empresa y criterios de cierre V1 (misma lógica que la pestaña Piloto de workspace.mjs). */
-export function PilotPanel({ companyId, reportId }: { companyId: string; reportId?: string }) {
+/** Medición del piloto por empresa y criterios de cierre (misma lógica que la pestaña Piloto de workspace.mjs). */
+export function PilotPanel({ companyId, reportId, onSelectReport }: { companyId: string; reportId?: string; onSelectReport?: (id: string) => void }) {
   const { state, dispatch } = usePulso()
   const { canEdit } = useAccess()
   const company = state.portfolio.companies.find((c) => c.id === companyId)
@@ -60,10 +61,28 @@ export function PilotPanel({ companyId, reportId }: { companyId: string; reportI
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <section className="surface flex flex-col gap-4 rounded-card p-5" aria-labelledby="pilot-status-title">
         <div className="flex flex-col gap-1">
-          <p className="eyebrow">CRITERIOS DE CIERRE V1</p>
+          <p className="eyebrow">CRITERIOS DE CIERRE</p>
           <h3 id="pilot-status-title" className="text-headline text-ink">
             {status.closed ? 'Piloto verificado' : 'Piloto pendiente'}
           </h3>
+        </div>
+        <p className="text-caption text-ink-2">
+          El resumen de arriba exige todos los criterios; cada línea muestra si ese criterio ya se cumple.
+        </p>
+        <div className="flex flex-col gap-2" id="pilot-version">
+          <p className="text-body text-ink">{last ? `Evaluando: ${versionLabel(companyReports, last)}` : 'Evaluando: sin informe emitido todavía'}</p>
+          {companyReports.length > 1 && onSelectReport && (
+            <label className="flex flex-col gap-1 text-caption text-ink-2">
+              Cambiar versión evaluada
+              <select className={nativeFieldClass} value={last?.id ?? ''} onChange={(e) => onSelectReport(e.target.value)}>
+                {[...companyReports].reverse().map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {versionLabel(companyReports, r)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
         <ul className="flex flex-col gap-2">
           {status.checks.map(([label, ok]) => (
@@ -84,7 +103,7 @@ export function PilotPanel({ companyId, reportId }: { companyId: string; reportI
           Emití un informe actualizado después de corregir brechas. El cierre no es una predicción comercial.
         </p>
         <div className="flex flex-col gap-1">
-          <p className="eyebrow">FUERA DE V1</p>
+          <p className="eyebrow">FUERA DE ALCANCE</p>
           <p className="text-caption text-ink-2">
             Agentes autónomos complejos, monitoreo amplio, predicción, puntuación comercial, propuestas avanzadas y oferta a terceros.
           </p>

@@ -1,3 +1,4 @@
+import { api } from '@/lib/api'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { safeUrl } from '@pulso-core/core.mjs'
 import { usePulso } from '@/data/store'
@@ -28,7 +29,15 @@ import {
 import { ReportView, type ReportData } from './ReportView'
 
 const DEFAULT_STATUS =
-  'La investigación necesita un modelo y búsqueda web. NVIDIA usa Tavily para las fuentes; los escenarios se recalculan sin consumir IA.'
+  'La investigación busca la empresa en internet y arma un informe con fuentes. Los escenarios se recalculan sin consumir IA.'
+const NO_AI_STATUS = 'La investigación con IA todavía no está activada en este espacio. Pedile al administrador que la habilite.'
+const NO_WEB_STATUS = 'La búsqueda en internet no está disponible por ahora. Podés analizar los datos que aportaste.'
+
+interface AiAvailability {
+  configured?: boolean
+  provider?: string | null
+  webResearchReady?: boolean
+}
 const RUNNING_STATUS = 'Buscando empresa, redes y casos internacionales. Podés navegar por Pulso mientras termina.'
 
 /** Puntero fino (mouse) y sin movimiento reducido: solo entonces el botón se atrae al cursor. */
@@ -57,6 +66,18 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
   const [notice, setNotice] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
+
+  // null = todavía no se sabe (o no se pudo consultar): no se bloquea nada por adelantado.
+  const [ai, setAi] = useState<AiAvailability | null>(null)
+  useEffect(() => {
+    const controller = new AbortController()
+    api<AiAvailability>('/api/ai/status', { signal: controller.signal })
+      .then(({ data }) => setAi(data))
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+  const noAi = ai !== null && (!ai.configured || !['nvidia', 'groq'].includes(ai.provider ?? ''))
+  const noWeb = noAi || (ai !== null && ai.webResearchReady === false)
 
   const jobId = company?.aiJob
   const busy = starting || Boolean(jobId)
@@ -183,7 +204,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
       id="research-run"
       type="button"
       className="min-h-11"
-      disabled={busy || !canEdit}
+      disabled={busy || !canEdit || noWeb}
       onClick={() => start(true)}
     >
       {investigateLabel}
@@ -321,7 +342,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
           </div>
           <div className="flex flex-wrap gap-2">
             {magnetic ? <Magnetic intensity={0.3}>{investigateButton}</Magnetic> : investigateButton}
-            <Button type="button" variant="secondary" className="min-h-11" disabled={busy || !canEdit} onClick={() => start(false)}>
+            <Button type="button" variant="secondary" className="min-h-11" disabled={busy || !canEdit || noAi} onClick={() => start(false)}>
               Analizar datos aportados
             </Button>
             {busy && (
@@ -338,7 +359,7 @@ export function ResearchPanel({ companyId }: { companyId: string }) {
         </div>
 
         <p role="status" className="text-caption text-ink-3">
-          {notice ?? (busy ? RUNNING_STATUS : DEFAULT_STATUS)}
+          {notice ?? (busy ? RUNNING_STATUS : noAi ? NO_AI_STATUS : noWeb ? NO_WEB_STATUS : DEFAULT_STATUS)}
         </p>
 
         {busy && !report && (

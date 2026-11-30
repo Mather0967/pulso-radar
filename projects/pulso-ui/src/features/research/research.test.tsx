@@ -139,3 +139,19 @@ describe('Investigación: cancelar', () => {
     expect(screen.getByRole('status').textContent).toContain('Investigación cancelada')
   })
 })
+
+describe('Investigación: sin IA configurada', () => {
+  it('deshabilita investigar y muestra un solo mensaje claro', async () => {
+    apiMock.fn = (path) =>
+      path === '/api/ai/status'
+        ? Promise.resolve({ data: { configured: false, provider: null, webResearchReady: false }, etag: null, status: 200 })
+        : new Promise(() => {})
+    store.state = workspaceWith([company])
+    render(<ResearchPanel companyId="a" />)
+
+    await waitFor(() => expect((document.getElementById('research-run') as HTMLButtonElement).disabled).toBe(true))
+    const text = screen.getByRole('status').textContent ?? ''
+    expect(text).toContain('Pedile al administrador')
+    expect(text).not.toMatch(/NVIDIA|Tavily/)
+  })
+})

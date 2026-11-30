@@ -9,6 +9,13 @@ import { makeReport } from '@pulso-core/evidence.mjs'
 import { EMPTY_ANALYSIS, nativeFieldClass } from './fields'
 import { downloadFile, reportToHtml } from './reportHtml'
 
+/** «Versión N · fecha corta · estado»; N según el orden de emisión dentro de la empresa. */
+export function versionLabel(reports: Report[], r: Report): string {
+  const n = reports.findIndex((x) => x.id === r.id) + 1
+  const date = new Date(r.createdAt).toLocaleDateString('es-UY', { day: '2-digit', month: '2-digit', year: 'numeric' })
+  return `Versión ${n} · ${date} · ${r.ready ? 'Preparado' : 'Borrador'}`
+}
+
 /** Informes con versiones: cada emisión guarda copia de evidencia, casos y análisis (makeReport). */
 export function ReportsPanel({ company, reportId, onSelectReport }: { company: Company; reportId?: string; onSelectReport?: (id: string) => void }) {
   const { state, dispatch } = usePulso()
@@ -66,7 +73,7 @@ export function ReportsPanel({ company, reportId, onSelectReport }: { company: C
               >
                 {[...reports].reverse().map((r) => (
                   <option key={r.id} value={r.id}>
-                    {`${new Date(r.createdAt).toLocaleString('es-UY')} · ${r.ready ? 'Preparado' : 'Borrador'}`}
+                    {versionLabel(reports, r)}
                   </option>
                 ))}
               </select>

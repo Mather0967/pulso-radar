@@ -5,6 +5,9 @@ import { useAccess } from '@/lib/access'
 import { useRoute, type View } from './routes'
 import { VIEW_META, emitShellAction } from './views'
 
+// Vistas donde se usa IA.
+const AI_VIEWS: View[] = ['workspace', 'research', 'agent']
+
 type PageHeadProps = { view: View }
 
 export function PageHead({ view }: PageHeadProps) {
@@ -14,8 +17,8 @@ export function PageHead({ view }: PageHeadProps) {
   const reduced = useReducedMotion()
   // Crear o agregar escribe datos: en modo solo lectura el botón no se muestra.
   const writes = meta.primaryAction !== 'open-dossier'
-  // Empresas ya trae su propio «Agregar empresa» junto a los filtros: no se duplica arriba.
-  const showPrimary = (!writes || canEdit) && view !== 'companies'
+  // Empresas y Laboratorios ya traen su propio botón en la vista: no se duplica arriba.
+  const showPrimary = (!writes || canEdit) && view !== 'companies' && view !== 'labs'
 
   return (
     <section className="flex flex-col gap-5 px-4 pb-6 pt-6 md:flex-row md:items-end md:justify-between md:px-8 md:pt-8">
@@ -39,9 +42,11 @@ export function PageHead({ view }: PageHeadProps) {
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
-        <Button id="api-settings" variant="secondary" onClick={() => go('agent')}>
-          <span aria-hidden="true">⌁</span> Configurar IA
-        </Button>
+        {AI_VIEWS.includes(view) ? (
+          <Button id="api-settings" variant="secondary" onClick={() => go('agent')}>
+            <span aria-hidden="true">⌁</span> Configurar IA
+          </Button>
+        ) : null}
         {showPrimary ? (
           <Button id="primary-action" onClick={() => emitShellAction(meta.primaryAction, view)}>
             {meta.primaryLabel}

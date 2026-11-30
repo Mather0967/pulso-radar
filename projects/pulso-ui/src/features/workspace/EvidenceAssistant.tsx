@@ -7,6 +7,7 @@ import { usePulso } from '@/data/store'
 import { LIMITS } from '@/data/workspace'
 import type { EvidenceRecord, RecordKind } from '@/data/types'
 import { useAccess } from '@/lib/access'
+import { useGeminiKey, friendlyAiError } from '@/lib/geminiKey'
 import { createAIHypothesis } from '@pulso-core/evidence.mjs'
 import { nativeFieldClass } from './fields'
 
@@ -45,7 +46,7 @@ function text(value: unknown): string {
 export function EvidenceAssistant({ kind, records }: { kind: RecordKind; records: EvidenceRecord[] }) {
   const { state, dispatch } = usePulso()
   const { canEdit } = useAccess()
-  const [apiKey, setApiKey] = useState('')
+  const [apiKey, setApiKey] = useGeminiKey()
   const [question, setQuestion] = useState('')
   const [originalId, setOriginalId] = useState('')
   const [busy, setBusy] = useState(false)
@@ -86,7 +87,7 @@ export function EvidenceAssistant({ kind, records }: { kind: RecordKind; records
         err instanceof Error && err.name === 'TimeoutError'
           ? 'La consulta demoró demasiado. Tus registros siguen guardados.'
           : err instanceof Error
-            ? err.message
+            ? friendlyAiError(err.message)
             : 'No se pudo consultar a Gemini.',
       )
     } finally {
@@ -143,7 +144,7 @@ export function EvidenceAssistant({ kind, records }: { kind: RecordKind; records
           onChange={(e) => setApiKey(e.target.value)}
           placeholder="Opcional si el servidor ya tiene conexión"
         />
-        <p className="text-caption text-ink-2">Vive solo en esta pantalla: no se guarda y se pierde al recargar.</p>
+        <p className="text-caption text-ink-2">Vive solo en esta pestaña del navegador y la usan también el análisis y Asistente IA. No se guarda y se pierde al recargar.</p>
       </div>
 
       <form

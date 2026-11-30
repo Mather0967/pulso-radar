@@ -21,6 +21,23 @@ import { RecordsPanel } from './RecordsPanel'
 import { ReportsPanel } from './ReportsPanel'
 import { TasksPanel } from './TasksPanel'
 
+// La versión de informe elegida persiste por empresa en la sesión; si el storage falla, se usa la última.
+const pickKey = (companyId: string) => `pulso.report-version.${companyId}`
+function readPick(companyId: string): string | undefined {
+  try {
+    return sessionStorage.getItem(pickKey(companyId)) ?? undefined
+  } catch {
+    return undefined
+  }
+}
+function writePick(companyId: string, id: string) {
+  try {
+    sessionStorage.setItem(pickKey(companyId), id)
+  } catch {
+    /* sin storage: queda en memoria */
+  }
+}
+
 /** Expediente de una empresa: cabecera y pestañas. El título de página lo pone el shell. */
 export function Dossier({ companyId }: { companyId: string }) {
   const { state, sync } = usePulso()
@@ -28,7 +45,11 @@ export function Dossier({ companyId }: { companyId: string }) {
   const company = state.portfolio.companies.find((c) => c.id === companyId)
   // Versión de informe elegida, por empresa: al cambiar de empresa vuelve a la última.
   const [reportPick, setReportPick] = useState<{ companyId: string; id: string } | null>(null)
-  const reportId = reportPick?.companyId === companyId ? reportPick.id : undefined
+  const reportId = reportPick?.companyId === companyId ? reportPick.id : readPick(companyId)
+  const pickReport = (id: string) => {
+    writePick(companyId, id)
+    setReportPick({ companyId, id })
+  }
 
   if (!company) {
     return sync.status === 'idle' ? (
@@ -62,7 +83,7 @@ export function Dossier({ companyId }: { companyId: string }) {
         </TabsContent>
         <TabsContent value="analysis" className="flex flex-col gap-6">
           <AnalysisPanel key={company.id} companyId={company.id} />
-          <PilotPanel key={company.id} companyId={company.id} reportId={reportId} />
+          <PilotPanel key={company.id} companyId={company.id} reportId={reportId} onSelectReport={pickReport} />
         </TabsContent>
         <TabsContent value="research">
           <ResearchPanel companyId={company.id} />
@@ -77,7 +98,7 @@ export function Dossier({ companyId }: { companyId: string }) {
           <TasksPanel />
         </TabsContent>
         <TabsContent value="reports">
-          <ReportsPanel company={company} reportId={reportId} onSelectReport={(id) => setReportPick({ companyId: company.id, id })} />
+          <ReportsPanel company={company} reportId={reportId} onSelectReport={pickReport} />
         </TabsContent>
       </Tabs>
     </div>

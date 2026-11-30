@@ -28,6 +28,7 @@ export default function LabsView() {
   const { companyId } = useRoute()
   const allLabs = state.portfolio.labs
   const labs = companyId ? allLabs.filter((l) => l.companyId === companyId) : allLabs
+  const companyName = (id: string) => state.portfolio.companies.find((c) => c.id === id)?.name ?? 'Sin empresa'
   const company = state.portfolio.companies.find((c) => c.id === companyId)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -158,8 +159,8 @@ export default function LabsView() {
       <CompanyBar view="labs" companyId={companyId} allowAll />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-6">
-          <section className="surface rounded-card p-5">
+        <aside className="flex min-w-0 flex-col gap-6">
+          <section className="surface rounded-card min-w-0 p-5">
             <form id="lab-create" key={companyId ?? 'sin-empresa'} className="grid gap-4" onSubmit={onCreate}>
               <div className="grid gap-2">
                 <Label htmlFor="lab-name">Nombre</Label>
@@ -231,13 +232,16 @@ export default function LabsView() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => selectLab(l.id)}
-                      className={`rounded-control min-h-11 border px-3 py-2 text-left ${
+                      className={`rounded-control min-h-11 min-w-0 border px-3 py-2 text-left ${
                         active ? 'border-primary bg-surface-2' : 'border-hairline bg-transparent hover:bg-surface-2'
                       }`}
                     >
-                      <b className="text-body block text-foreground">{l.title}</b>
-                      <small className="text-caption text-ink-2">
+                      <b className="text-body block break-words text-foreground">{l.title}</b>
+                      <small className="text-caption block break-words text-ink-2">
                         {LAB_TYPES[l.type]} · {l.rows.length} registros
+                      </small>
+                      <small className="text-caption block break-words text-ink-3">
+                        {companyName(l.companyId)}
                       </small>
                     </button>
                   )
@@ -253,7 +257,7 @@ export default function LabsView() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="eyebrow">{LAB_TYPES[lab.type]}</p>
-                  <h2 className="text-title mt-1 truncate text-foreground">{lab.title}</h2>
+                  <h2 className="text-title mt-1 break-words text-foreground">{lab.title}</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button variant="outline" onClick={() => exportFile(() => download('pulso-laboratorio.html', labDocument(lab), 'text/html'))}>
@@ -299,7 +303,7 @@ export default function LabsView() {
               />
               <Dialog open={fullOpen} onOpenChange={setFullOpen}>
                 <DialogContent id="demo-dialog" className="max-w-[min(96vw,1100px)]">
-                  <DialogTitle className="text-headline text-foreground">{lab.title}</DialogTitle>
+                  <DialogTitle className="text-headline break-words text-foreground">{lab.title}</DialogTitle>
                   {fullOpen && (
                     <LabFrame
                       key={`full:${lab.id}:${token}`}
